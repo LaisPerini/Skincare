@@ -47,8 +47,14 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .stats b{font-size:26px;display:block;line-height:1.1}
 .back{background:none;border:0;color:#fff;text-decoration:underline;padding:8px 0 0;font-size:14px;min-height:44px}
 </style>
+<style>
+.tabs{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px;margin:0 -4px 14px}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;min-height:44px;font-weight:700;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="tabs" id="tabs"><button data-p="eu" aria-pressed="true">Eu</button><button data-p="ele" aria-pressed="false">Marido</button></div>
 <div class="hero">
-  <h1>Minha rotina de skincare</h1>
+  <h1 id="title">Minha rotina de skincare</h1>
   <div class="day" id="dayLabel"></div>
   <div class="tonight" id="tonight"></div>
   <div class="checks">
@@ -131,7 +137,8 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .pause{border:2px dashed var(--line);border-radius:22px;padding:16px;margin-top:14px}
 </style>
 <section>
-  <h2>Sua pele e as regras da rotina</h2>
+  <h2>A pele e as regras da rotina</h2>
+  <div data-p="eu">
   <div class="skin">
     <b>O que deu para ver no vídeo e na foto</b>
     <ul>
@@ -161,6 +168,35 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
       <li><b>Esfoliante Neutrogena:</b> os grânulos irritam pele em uso de retinoide. O Mix-01 já faz esse papel com mais suavidade.</li>
     </ul>
   </div>
+  </div>
+  <div data-p="ele" hidden>
+  <div class="skin">
+    <b>O que deu para ver na foto</b>
+    <ul>
+      <li>Pele clara com sinais de sol acumulado: manchinhas no rosto, no colo e nos ombros.</li>
+      <li>Poros dilatados no nariz e vermelhidão no nariz e nas bochechas.</li>
+      <li>Rugas na testa e ao redor dos olhos.</li>
+    </ul>
+    <p class="note">É uma leitura visual, não um diagnóstico. Vermelhidão que não passa no nariz e nas bochechas pode ser rosácea, e pele clara com tanto sol pede uma checagem anual das pintas e manchas com dermatologista. Mancha que cresce, muda de cor, coça ou sangra deve ser vista logo.</p>
+  </div>
+  <div class="skin rules" style="margin-top:14px">
+    <b>Regras</b>
+    <ul>
+      <li><b>Protetor todo dia é o tratamento principal das manchas.</b> Testa, orelhas, pescoço e nuca também. Sem ele, nenhum produto clareia.</li>
+      <li><b>Começo do retinal:</b> nas 2 primeiras semanas, só segunda e sexta. Depois, as 3 noites.</li>
+      <li><b>Nunca na mesma noite:</b> retinal + tônico AL-7.</li>
+      <li><b>Barbear:</b> de preferência de manhã. Não passe o retinal logo depois de barbear.</li>
+      <li><b>Nariz ficou mais vermelho ou ardendo?</b> Pare o AL-7, faça só noites de creme com Cicaplast por alguns dias.</li>
+    </ul>
+  </div>
+  <div class="pause">
+    <b>Para acrescentar depois</b>
+    <ul class="note" style="margin:8px 0 0;padding-left:20px">
+      <li><b>Zella ácido azelaico:</b> bom para vermelhidão e manchas. Pode entrar de manhã, antes da vitamina C, se o nariz continuar vermelho.</li>
+      <li><b>Génifique Yeux:</b> para as rugas dos olhos, nas noites de creme.</li>
+    </ul>
+  </div>
+  </div>
 </section>
 
 </main>
@@ -186,13 +222,29 @@ const P={
   cream:["Um creme: Absolue Longevity ou Medicube Triple Collagen","Escolha um por noite. Pele ressecada? Use o Dr. C.Tuna Rich Moisturizer."],
   cica:["La Roche-Posay Cicaplast Baume B5+","Camada fina para acalmar e recuperar a barreira depois do ácido."]
 };
-const AM=["radAm","zella","cosrx","spf"];
-const N={
+Object.assign(P,{
+  hClean:["Lancôme Crème Radiance","Espuma com água morna por 30 segundos e enxágue. De manhã, depois de barbear, só água basta."],
+  vitc:["Olay Vitamin C + Peptide 24","3 a 4 gotas no rosto e no pescoço. Ajuda a clarear as manchas."],
+  hSpf:["La Roche-Posay Anthelios 100","Rosto, testa, orelhas e pescoço. Reaplique se ficar no sol."],
+  ret:["Celimax Retinal Shot","Uma ervilha no rosto seco, longe dos olhos e dos cantos do nariz. Trata rugas, manchas e poros."],
+  hCera:["CeraVe PM Loção Hidratante","Por cima do retinal, para não ressecar."],
+  hCream:["Medicube Triple Collagen Cream","Hidrata e ajuda na firmeza. Se a pele estiver repuxando, use o Cicaplast."],
+  al7:["Tônico Principia AL-7","No algodão, só no nariz e na testa, onde os poros são maiores. Sem enxaguar."]
+});
+const PR={
+  eu:{title:"Minha rotina de skincare",store:"skin-checkins",AM:["radAm","zella","cosrx","spf"],PLAN:["exf","ada","rec","ada","rec","ada","rec"],N:{
   ada:{name:"Noite do adapaleno",color:"var(--rose)",steps:["rad","dry","ada","cera"]},
   rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["rad","gen","cream"]},
   exf:{name:"Noite do Principia Mix-01",color:"#c99a3d",steps:["rad","mix","cica"]}
+  }},
+  ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hSpf"],PLAN:["ton","ret","rec","ret","rec","ret","rec"],N:{
+    ret:{name:"Noite do retinal",color:"var(--rose)",steps:["hClean","ret","hCera"]},
+    rec:{name:"Noite de creme",color:"var(--sage)",steps:["hClean","hCream"]},
+    ton:{name:"Noite do tônico",color:"#c99a3d",steps:["hClean","al7","hCream"]}
+  }}
 };
-const PLAN=["exf","ada","rec","ada","rec","ada","rec"];
+let prof="eu",AM,N,PLAN;
+try{if(PR[localStorage.getItem("skin-tab")])prof=localStorage.getItem("skin-tab")}catch(e){}
 const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const WDL=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const $=id=>document.getElementById(id);
@@ -202,13 +254,21 @@ const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let data={};
-try{data=JSON.parse(localStorage.getItem("skin-checkins")||"{}")||{}}catch(e){}
 const now=new Date();
 let today=key(now), sel=today, viewY=now.getFullYear(), viewM=now.getMonth(), nightDay=now.getDay();
 
 const stepHtml=k=>{const[p,h]=P[k];const opt=k==="bi"||k==="dry";return `<li class="${k==="bi"?"opt":""}">${opt?"":""}<b>${p}</b><small>${h}</small></li>`};
-$("amSteps").innerHTML=AM.map(stepHtml).join("");
-$("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
+function load(){
+  const p=PR[prof];AM=p.AM;N=p.N;PLAN=p.PLAN;
+  data={};try{data=JSON.parse(localStorage.getItem(p.store)||"{}")||{}}catch(e){}
+  try{localStorage.setItem("skin-tab",prof)}catch(e){}
+  $("title").textContent=p.title;document.title=p.title;
+  for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
+  for(const d of document.querySelectorAll("section [data-p]"))d.hidden=d.dataset.p!==prof;
+  $("amSteps").innerHTML=AM.map(stepHtml).join("");
+  $("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.p===prof)return;prof=b.dataset.p;load();renderWeek();render()});
 
 function renderWeek(){
   $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[PLAN[i]].color}"></i></button>`).join("");
@@ -254,12 +314,12 @@ $("prevM").addEventListener("click",()=>{viewM--;if(viewM<0){viewM=11;viewY--}re
 $("nextM").addEventListener("click",()=>{viewM++;if(viewM>11){viewM=0;viewY++}renderCal()});
 $("backToday").addEventListener("click",()=>{sel=today;viewY=now.getFullYear();viewM=now.getMonth();render()});
 
-function save(k){try{localStorage.setItem("skin-checkins",JSON.stringify(data))}catch(e){}}
+function save(k){try{localStorage.setItem(PR[prof].store,JSON.stringify(data))}catch(e){}}
 function toggle(f){const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;render();save(sel)}
 $("ckAm").addEventListener("click",()=>toggle("am"));
 $("ckPm").addEventListener("click",()=>toggle("pm"));
 
-renderWeek();render();
+load();renderWeek();render();
 
 
 
