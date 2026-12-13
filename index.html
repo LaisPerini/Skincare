@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skincare">
+<meta name="theme-color" content="#b23a58">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Minha rotina de skincare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf1ef,#1c1216);--card:light-dark(#fff,#291b21);--ink:light-dark(#2b1a20,#f6e7ea);--mute:light-dark(#7d6168,#bfa4ab);--rose:light-dark(#b23a58,#ff8aa6);--blush:light-dark(#f3d3d9,#4a2531);--line:light-dark(#eddcdf,#3a2a30);--sage:light-dark(#4f7a64,#8fc4a7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:30px;margin-bottom:14px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+section{margin-top:40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.note{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero{background:var(--rose);color:#fff;border-radius:28px;padding:26px 22px 22px;margin:0 -4px}
+.hero h1{font-size:clamp(34px,8vw,48px)}
+.hero .day{opacity:.85;margin:8px 0 18px;font-weight:600}
+.tonight{background:rgba(255,255,255,.16);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.tonight b{display:block;font-size:19px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ck{border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:18px;min-height:84px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.ck span{font-size:14px;opacity:.85}
+.ck strong{font-size:20px}
+.ck[aria-pressed=true]{background:#fff;color:var(--rose);border-color:#fff}
+.ck[aria-pressed=true] span{opacity:1}
+.stats{display:flex;gap:22px;margin-top:16px;font-size:14px}
+.stats b{font-size:26px;display:block;line-height:1.1}
+.back{background:none;border:0;color:#fff;text-decoration:underline;padding:8px 0 0;font-size:14px;min-height:44px}
+</style>
+<div class="hero">
+  <h1>Minha rotina de skincare</h1>
+  <div class="day" id="dayLabel"></div>
+  <div class="tonight" id="tonight"></div>
+  <div class="checks">
+    <button class="ck" id="ckAm" aria-pressed="false"><span>Manhã</span><strong>Marcar feito</strong></button>
+    <button class="ck" id="ckPm" aria-pressed="false"><span>Noite</span><strong>Marcar feito</strong></button>
+  </div>
+  <button class="back" id="backToday" hidden>Voltar para hoje</button>
+  <div class="stats">
+    <div><b id="streak">0</b>dias seguidos completos</div>
+    <div><b id="monthCount">0</b>check-ins este mês</div>
+  </div>
+</div>
+
+<style>
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:14px 16px 14px 58px;margin-bottom:10px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--blush);color:var(--rose);font-weight:700;display:grid;place-items:center}
+.steps b{display:block}
+.steps small{color:var(--mute);font-size:14px;display:block;margin-top:2px}
+.steps li.opt::before{content:"+"}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--rose);margin-bottom:2px}
+</style>
+<section>
+  <h2>Manhã</h2>
+  <ol class="steps" id="amSteps"></ol>
+</section>
+
+<style>
+.week{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.week button{flex:1 0 54px;border:0;background:var(--card);border-radius:14px;min-height:64px;padding:8px 4px;font-size:13px;line-height:1.2}
+.week button i{display:block;width:10px;height:10px;border-radius:50%;margin:6px auto 0}
+.week button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:-4px 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.nightName{font-size:20px;font-weight:700;margin:0 0 10px}
+</style>
+<section>
+  <h2>Noite</h2>
+  <div class="week" id="week"></div>
+  <div class="legend" id="legend"></div>
+  <p class="nightName" id="nightName"></p>
+  <ol class="steps" id="pmSteps"></ol>
+</section>
+
+<style>
+.cal{background:var(--card);border-radius:22px;padding:16px}
+.calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calHead b{font-size:18px;text-transform:capitalize}
+.calHead button{border:0;background:var(--blush);color:var(--rose);border-radius:50%;width:44px;height:44px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid .wd{font-size:13px;color:var(--mute);padding:4px 0}
+.grid button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;font-size:15px}
+.grid button:disabled{opacity:.35;cursor:default}
+.grid button.today{box-shadow:inset 0 0 0 2px var(--rose)}
+.grid button.sel{background:var(--blush)}
+.grid button.full{background:var(--rose);color:#fff}
+.dots{display:flex;justify-content:center;gap:3px;margin-top:3px;height:7px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--rose)}
+.full .dots i{background:rgba(255,255,255,.45)}.full .dots i.on{background:#fff}
+.calKey{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
+#sync{margin-top:10px}
+</style>
+<section>
+  <h2>Calendário</h2>
+  <div class="cal">
+    <div class="calHead"><button id="prevM" aria-label="Mês anterior">‹</button><b id="mLabel"></b><button id="nextM" aria-label="Próximo mês">›</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="calKey"><span>Bolinha 1 = manhã · Bolinha 2 = noite</span><span>Dia rosa = os dois feitos</span></div>
+  </div>
+  <p class="note">Toque num dia passado para corrigir o check-in dele.</p>
+  <p class="note">Os check-ins ficam salvos neste aparelho.</p>
+</section>
+
+<style>
+.skin{background:var(--card);border-radius:22px;padding:18px}
+.skin ul{margin:8px 0 0;padding-left:20px}
+.skin li{margin-bottom:6px}
+.rules li b{color:var(--rose)}
+.pause{border:2px dashed var(--line);border-radius:22px;padding:16px;margin-top:14px}
+</style>
+<section>
+  <h2>Sua pele e as regras da rotina</h2>
+  <div class="skin">
+    <b>O que deu para ver no vídeo e na foto</b>
+    <ul>
+      <li>Bolinhas vermelhas pequenas concentradas no queixo e na mandíbula (acne inflamatória leve).</li>
+      <li>Poros aparentes nas bochechas e brilho na zona central, típico de pele mista com tendência à oleosidade.</li>
+      <li>Vermelhidão em algumas áreas: a pele pede noites de recuperação entre os ativos.</li>
+    </ul>
+    <p class="note">É uma leitura visual, não um diagnóstico. Se o adapaleno foi receitado com outra frequência, siga a receita.</p>
+  </div>
+  <div class="skin rules" style="margin-top:14px">
+    <b>Regras</b>
+    <ul>
+      <li><b>Nunca na mesma noite:</b> adapaleno + esfoliante glicólico.</li>
+      <li><b>Protetor todo dia</b>, mesmo em casa: adapaleno e ácidos deixam a pele mais sensível ao sol.</li>
+      <li><b>Ardeu ou descascou?</b> Troque a próxima noite de ativo por recuperação e use o SkinCeuticals dia sim, dia não.</li>
+      <li><b>Primeiras 4 a 8 semanas:</b> é comum a acne piorar um pouco antes de melhorar com o adapaleno.</li>
+    </ul>
+  </div>
+  <div class="pause">
+    <b>Em pausa: Celimax Retinal Shot</b>
+    <p class="note" style="margin:6px 0 0">É da mesma família do adapaleno (retinoide). Usar os dois na semana aumenta muito a irritação. Guarde para quando parar o adapaleno, ou use só com orientação da dermatologista.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+{
+const P={
+  mic:["Água micelar Neutrogena Purified Skin","No algodão, sem esfregar. Passe duas vezes se tiver protetor ou maquiagem."],
+  bi:["Lancôme Bi-Facil","Só se tiver maquiagem nos olhos. Agite antes."],
+  sk:["SkinCeuticals Blemish + Age Defense","4 a 5 gotas no rosto todo. Espere secar antes do próximo."],
+  cosrx:["COSRX Green Tea Aqua Soothing Gel Cream","Camada fina, ótimo para pele oleosa de dia."],
+  spf:["La Roche-Posay Anthelios 100","Dois dedos de produto para rosto e pescoço. Reaplique se for sair."],
+  dry:["Espere o rosto secar","5 a 10 minutos. Pele úmida absorve mais adapaleno e irrita."],
+  ada:["Adapaleno 1 mg/g","Uma ervilha para o rosto todo, longe dos cantos do nariz, olhos e boca."],
+  cera:["CeraVe PM Loção Hidratante","Reforça a barreira depois do adapaleno."],
+  exf:["Esfoliante Neutrogena Purified Skin","Massagem leve por 30 segundos, sem força, e enxágue. Pule se a pele estiver sensível."],
+  pdrn:["Medicube PDRN Booster Gel","Uma camada para acalmar e hidratar."],
+  gen:["Lancôme Génifique Ultimate","1 conta-gotas, pressionando com as mãos."],
+  olay:["Olay Collagen Peptide Sérum","2 a 3 gotas para firmeza."],
+  medi:["Medicube Triple Collagen Cream","Para selar tudo."]
+};
+const AM=["mic","sk","cosrx","spf"];
+const N={
+  ada:{name:"Noite do adapaleno",color:"var(--rose)",steps:["bi","mic","dry","ada","cera"]},
+  rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["bi","mic","pdrn","gen","olay","medi"]},
+  exf:{name:"Noite de esfoliação suave",color:"#c99a3d",steps:["bi","mic","exf","pdrn","gen","medi"]}
+};
+const PLAN=["exf","ada","rec","ada","rec","ada","rec"];
+const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const WDL=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let data={};
+try{data=JSON.parse(localStorage.getItem("skin-checkins")||"{}")||{}}catch(e){}
+const now=new Date();
+let today=key(now), sel=today, viewY=now.getFullYear(), viewM=now.getMonth(), nightDay=now.getDay();
+
+const stepHtml=k=>{const[p,h]=P[k];const opt=k==="bi"||k==="dry";return `<li class="${k==="bi"?"opt":""}">${opt?"":""}<b>${p}</b><small>${h}</small></li>`};
+$("amSteps").innerHTML=AM.map(stepHtml).join("");
+$("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
+
+function renderWeek(){
+  $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[PLAN[i]].color}"></i></button>`).join("");
+  const n=N[PLAN[nightDay]];
+  $("nightName").textContent=WDL[nightDay][0].toUpperCase()+WDL[nightDay].slice(1)+": "+n.name;
+  $("pmSteps").innerHTML=n.steps.map(stepHtml).join("");
+}
+$("week").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nightDay=+b.dataset.d;renderWeek()});
+
+function streak(){
+  let d=new Date(now),s=0;const t=data[key(d)];
+  if(!(t&&t.am&&t.pm))d.setDate(d.getDate()-1);
+  for(;;){const v=data[key(d)];if(v&&v.am&&v.pm){s++;d.setDate(d.getDate()-1)}else break}
+  return s;
+}
+function renderTop(){
+  const d=parse(sel),v=data[sel]||{};
+  const isToday=sel===today;
+  $("dayLabel").textContent=(isToday?"Hoje, ":"Editando ")+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  const n=N[PLAN[d.getDay()]];
+  $("tonight").innerHTML=`<span>${isToday?"Hoje à noite":"Noite desse dia"}</span><b>${n.name}</b>`;
+  for(const[id,f]of[["ckAm","am"],["ckPm","pm"]]){const b=$(id);b.setAttribute("aria-pressed",!!v[f]);b.querySelector("strong").textContent=v[f]?"Feito ✓":"Marcar feito"}
+  $("backToday").hidden=isToday;
+  $("streak").textContent=streak();
+  const pre=now.getFullYear()+"-"+pad(now.getMonth()+1);
+  $("monthCount").textContent=Object.entries(data).filter(([k])=>k.startsWith(pre)).reduce((a,[,v])=>a+(v.am?1:0)+(v.pm?1:0),0);
+}
+function renderCal(){
+  const first=new Date(viewY,viewM,1),days=new Date(viewY,viewM+1,0).getDate();
+  $("mLabel").textContent=first.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  let h=WD.map(w=>`<div class="wd">${w[0]}</div>`).join("")+"<div></div>".repeat(first.getDay());
+  for(let i=1;i<=days;i++){
+    const k=viewY+"-"+pad(viewM+1)+"-"+pad(i),v=data[k]||{},fut=k>today;
+    const cls=[k===today?"today":"",k===sel?"sel":"",v.am&&v.pm?"full":""].join(" ");
+    h+=`<button class="${cls}" data-k="${k}" ${fut?"disabled":""} aria-label="${i}${v.am?", manhã feita":""}${v.pm?", noite feita":""}">${i}<div class="dots"><i class="${v.am?"on":""}"></i><i class="${v.pm?"on":""}"></i></div></button>`;
+  }
+  $("grid").innerHTML=h;
+  $("nextM").disabled=viewY>now.getFullYear()||(viewY===now.getFullYear()&&viewM>=now.getMonth());
+}
+const render=()=>{renderTop();renderCal()};
+$("grid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;sel=b.dataset.k;render();window.scrollTo({top:0,behavior:"smooth"})});
+$("prevM").addEventListener("click",()=>{viewM--;if(viewM<0){viewM=11;viewY--}renderCal()});
+$("nextM").addEventListener("click",()=>{viewM++;if(viewM>11){viewM=0;viewY++}renderCal()});
+$("backToday").addEventListener("click",()=>{sel=today;viewY=now.getFullYear();viewM=now.getMonth();render()});
+
+function save(k){try{localStorage.setItem("skin-checkins",JSON.stringify(data))}catch(e){}}
+function toggle(f){const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;render();save(sel)}
+$("ckAm").addEventListener("click",()=>toggle("am"));
+$("ckPm").addEventListener("click",()=>toggle("pm"));
+
+renderWeek();render();
+
+
+
+setInterval(()=>{const k=key(new Date());if(k!==today){const was=sel===today;today=k;if(was)sel=k;render()}},60000);
+}
+</script>
+</body>
+</html>
