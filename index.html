@@ -162,7 +162,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
     <b>Fora da rotina por enquanto</b>
     <ul class="note" style="margin:8px 0 0;padding-left:20px">
       <li><b>Vitacid (tretinoína) e Celimax Retinal:</b> retinoides, como o adapaleno. Só um por vez; tretinoína é remédio, use só com receita.</li>
-      <li><b>Próximos na fila do domingo:</b> quando o Mix-01 acabar, entra o tônico Principia AL-7; depois o SkinCeuticals Blemish + Age. Um de cada vez, sempre no lugar do anterior.</li>
+      <li><b>Próximos na fila do domingo:</b> quando o Mix-01 acabar, entra o tônico Principia AL-7; depois o SkinCeuticals Blemish + Age. O Medicube Zero Pore Pad também pode entrar nessa fila (hoje ele está na rotina do marido). Um de cada vez, sempre no lugar do anterior.</li>
       <li><b>Para alternar quando quiser:</b> Génifique Yeux (olhos, qualquer noite), Medicube PDRN e Olay Collagen Peptide, no lugar do Génifique nas noites de recuperação.</li>
       <li><b>Olay Vitamin C + Peptide 24:</b> pode entrar de manhã no lugar do Zella depois que a acne acalmar.</li>
       <li><b>Esfoliante Neutrogena:</b> os grânulos irritam pele em uso de retinoide. O Mix-01 já faz esse papel com mais suavidade.</li>
@@ -184,9 +184,9 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
     <ul>
       <li><b>Protetor todo dia é o tratamento principal das manchas.</b> Testa, orelhas, pescoço e nuca também. Sem ele, nenhum produto clareia.</li>
       <li><b>Começo do retinal:</b> nas 2 primeiras semanas, só segunda e sexta. Depois, as 3 noites.</li>
-      <li><b>Nunca na mesma noite:</b> retinal + tônico AL-7.</li>
+      <li><b>Nunca na mesma noite:</b> retinal + pore pad.</li>
       <li><b>Barbear:</b> de preferência de manhã. Não passe o retinal logo depois de barbear.</li>
-      <li><b>Nariz ficou mais vermelho ou ardendo?</b> Pare o AL-7, faça só noites de creme com Cicaplast por alguns dias.</li>
+      <li><b>Nariz ficou mais vermelho ou ardendo?</b> Pare o pore pad, faça só noites de creme com Cicaplast por alguns dias.</li>
     </ul>
   </div>
   <div class="pause">
@@ -229,7 +229,8 @@ Object.assign(P,{
   ret:["Celimax Retinal Shot","Uma ervilha no rosto seco, longe dos olhos e dos cantos do nariz. Trata rugas, manchas e poros."],
   hCera:["CeraVe PM Loção Hidratante","Por cima do retinal, para não ressecar."],
   hCream:["Medicube Triple Collagen Cream","Hidrata e ajuda na firmeza. Se a pele estiver repuxando, use o Cicaplast."],
-  al7:["Tônico Principia AL-7","No algodão, só no nariz e na testa, onde os poros são maiores. Sem enxaguar."]
+  al7:["Tônico Principia AL-7","No algodão, só no nariz e na testa, onde os poros são maiores. Sem enxaguar."],
+  pad:["Medicube Zero Pore Pad","Passe o lado liso no rosto todo e o lado texturizado só no nariz, sem força. Sem enxaguar."]
 });
 const PR={
   eu:{title:"Minha rotina de skincare",store:"skin-checkins",AM:["radAm","zella","cosrx","spf"],PLAN:["exf","ada","rec","ada","rec","ada","rec"],N:{
@@ -240,7 +241,7 @@ const PR={
   ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hSpf"],PLAN:["ton","ret","rec","ret","rec","ret","rec"],N:{
     ret:{name:"Noite do retinal",color:"var(--rose)",steps:["hClean","ret","hCera"]},
     rec:{name:"Noite de creme",color:"var(--sage)",steps:["hClean","hCream"]},
-    ton:{name:"Noite do tônico",color:"#c99a3d",steps:["hClean","al7","hCream"]}
+    ton:{name:"Noite do pore pad",color:"#c99a3d",steps:["hClean","pad","hCream"]}
   }}
 };
 let prof="eu",AM,N,PLAN;
