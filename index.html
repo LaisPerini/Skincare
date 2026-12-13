@@ -399,7 +399,7 @@ async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(o
 
 /* ---------- rotina ---------- */
 const LED={eu:{2:["azul","Azul cuida da oleosidade e dos poros","#3b82f6"],4:["laranja","Laranja ajuda a clarear as marquinhas","#f59e0b"],0:["roxa","Roxa ajuda o sérum a penetrar; é a sessão mais leve, depois da noite do ácido","#a855f7"]},
-  ele:{2:["vermelha","Vermelha trabalha firmeza e rugas","#ef4444"],4:["laranja","Laranja ajuda a clarear as manchas","#f59e0b"],0:["verde","Verde trabalha volume","#22c55e"]}};
+  ele:{2:["vermelha","Vermelha trabalha firmeza e rugas","#ef4444"],4:["laranja","Laranja ajuda a clarear as manchas","#f59e0b"],0:["verde","Verde trabalha volume","#22c55e"],3:["vermelha","Vermelha trabalha firmeza e rugas (quarta de creme, nas 2 primeiras semanas)","#ef4444"]}};
 const stepHtml=k=>{const[p,h]=P[k];return `<li><b>${p}</b><small>${h}</small></li>`};
 // marido: nas 2 primeiras semanas o retinal é só segunda e sexta
 function nightOf(dow,dateKey){
