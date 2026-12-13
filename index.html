@@ -71,6 +71,23 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 </div>
 
 <style>
+.prog{background:var(--card);border-radius:22px;padding:16px 18px;margin-top:14px}
+.prog b.wk{font-size:22px;display:block}
+.bar{height:10px;border-radius:99px;background:var(--blush);margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rose);border-radius:99px}
+.prog p{margin:0}
+.prog details{margin-top:10px;font-size:14px;color:var(--mute)}
+.prog summary{cursor:pointer;min-height:32px}
+.prog input,.od{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg);color:var(--ink);min-height:44px}
+</style>
+<div class="prog">
+  <b class="wk" id="wk"></b>
+  <div class="bar"><i id="wkBar"></i></div>
+  <p id="wkMsg"></p>
+  <details><summary>Mudar a data de início</summary><input type="date" id="startIn" aria-label="Data de início do tratamento"></details>
+</div>
+
+<style>
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:14px 16px 14px 58px;margin-bottom:10px;position:relative}
 .steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--blush);color:var(--num);font-weight:700;display:grid;place-items:center}
@@ -129,6 +146,25 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
   </div>
   <p class="note">Toque num dia passado para corrigir o check-in dele.</p>
   <p class="note">Os check-ins ficam salvos neste aparelho.</p>
+</section>
+
+<style>
+.addPh{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer}
+.addPh input{display:none}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.cmp figure,.phs figure{margin:0;position:relative}
+.cmp img,.phs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;background:var(--card)}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phs .del{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff}
+</style>
+<section>
+  <h2>Fotos de progresso</h2>
+  <p class="note" style="margin-top:0">Uma foto a cada 4 semanas, com a mesma luz e o mesmo ângulo. Ficam salvas só neste aparelho.</p>
+  <label class="addPh">Adicionar foto<input type="file" accept="image/*" id="phIn"></label>
+  <p class="note" id="phNext"></p>
+  <div class="cmp" id="phCmp" hidden></div>
+  <div class="phs" id="phGrid"></div>
 </section>
 
 <style>
@@ -301,18 +337,22 @@ const CATS=[
   ["Aparelhos",[["tune","Medicube AGE-R Ultra Tune 40.68","Os dois, nas noites de recuperação"]]],
   ["Protetor solar",[["spf","La Roche-Posay Anthelios 100","Os dois"],["umb","Protetor Umbrella com cor, bege claro","Eu"],["ucov","La Roche-Posay Anthelios Ultra Cover com cor","Eu"]]]
 ];
+let opn={};try{opn=JSON.parse(localStorage.getItem("skin-open")||"{}")||{}}catch(e){}
+const PAO={vitc:3,gen:6,ret:6,mix:6,al7:6,pad:6,zella:6,ada:6};
+function monthsSince(d){const a=parse(d),b=new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m)}
 const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:""};
 let pst={},wish=[];
 try{pst=JSON.parse(localStorage.getItem("skin-prods")||"{}")||{}}catch(e){}
 try{wish=JSON.parse(localStorage.getItem("skin-wish")||"[]")||[]}catch(e){}
 const saveP=()=>{try{localStorage.setItem("skin-prods",JSON.stringify(pst));localStorage.setItem("skin-wish",JSON.stringify(wish))}catch(e){}};
 function renderProd(){
-  $("prodList").innerHTML=CATS.map(([c,items])=>`<div class="cat"><h2>${c}</h2><ul class="pl">${items.map(([id,nm,who])=>{const v=pst[id]||"";return `<li class="${v}"><div class="nm"><b>${nm}</b><small>${who}</small></div><button class="st ${v}" data-id="${id}">${ST[v]}</button></li>`}).join("")}</ul></div>`).join("");
+  $("prodList").innerHTML=CATS.map(([c,items])=>`<div class="cat"><h2>${c}</h2><ul class="pl">${items.map(([id,nm,who])=>{const v=pst[id]||"";const od=opn[id]||"";const age=od?monthsSince(od):null;const lim=PAO[id]||12;const warn=age!==null&&age>=lim;return `<li class="${v}"><div class="nm"><b>${nm}</b><small>${who}${age!==null?" · aberto há "+(age<1?"menos de 1 mês":age+(age===1?" mês":" meses")):""}${warn?" · confira cor e cheiro, pode ter perdido efeito":""}</small><label class="note" style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px">Aberto em <input type="date" class="od" data-id="${id}" value="${od}"></label></div><button class="st ${v}" data-id="${id}">${ST[v]}</button></li>`}).join("")}</ul></div>`).join("");
   const all=CATS.flatMap(c=>c[1]).map(i=>pst[i[0]]||"");
   $("cHave").textContent=all.filter(v=>v==="").length;$("cLow").textContent=all.filter(v=>v==="low").length;$("cOut").textContent=all.filter(v=>v==="out").length;
   $("wishList").innerHTML=wish.length?wish.map((w,i)=>`<li><div class="nm"><b>${esc(w)}</b></div><button class="rm" data-i="${i}" aria-label="Remover">✕</button></li>`).join(""):'<li><div class="nm"><small>Nada ainda. Anote aqui o que quiser comprar quando os atuais acabarem.</small></div></li>';
 }
 $("prodList").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;const id=b.dataset.id;const v=NEXT[pst[id]||""];if(v)pst[id]=v;else delete pst[id];saveP();renderProd()});
+$("prodList").addEventListener("change",e=>{const t=e.target.closest(".od");if(!t)return;if(t.value)opn[t.dataset.id]=t.value;else delete opn[t.dataset.id];try{localStorage.setItem("skin-open",JSON.stringify(opn))}catch(e){}renderProd()});
 $("wishForm").addEventListener("submit",e=>{e.preventDefault();const v=$("wishIn").value.trim();if(!v)return;wish.push(v);$("wishIn").value="";saveP();renderProd()});
 $("wishList").addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;wish.splice(+b.dataset.i,1);saveP();renderProd()});
 
@@ -334,6 +374,7 @@ function load(){
   for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
   for(const d of document.querySelectorAll("section [data-p]"))d.hidden=d.dataset.p!==prof;
   $("amSteps").innerHTML=AM.map(stepHtml).join("");
+  if(typeof PH!=="undefined"){renderProg();renderPhotos()}
   $("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.p===prof)return;prof=b.dataset.p;load();if(prof!=="prod"){renderWeek();render()}window.scrollTo(0,0)});
@@ -387,6 +428,49 @@ function toggle(f){const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;render();
 $("ckAm").addEventListener("click",()=>toggle("am"));
 $("ckPm").addEventListener("click",()=>toggle("pm"));
 
+const PH={
+  eu:[[2,"Adaptação: a pele pode ressecar, repuxar ou descascar um pouco. Se arder, use o Cicaplast."],[6,"Fase de purging: as espinhas podem aumentar antes de melhorar. É esperado, não pare."],[10,"Menos espinhas novas e pele menos oleosa devem começar a aparecer."],[12,"Hora de comparar as fotos. Se não melhorou bem, vale procurar a dermatologista."],[999,"Manutenção: continue a rotina. As marcas seguem clareando nos próximos meses."]],
+  ele:[[2,"Adaptação: pode ressecar ou descascar. Por isso o retinal começa só 2 noites por semana."],[4,"Se a pele estiver tranquila, já pode passar para 3 noites de retinal."],[10,"Pele mais lisa e uniforme costuma aparecer primeiro. As manchas clareiam devagar."],[12,"Hora de comparar as fotos. Rugas e manchas continuam melhorando até uns 6 meses."],[999,"Manutenção: continue a rotina e o protetor todo dia."]]
+};
+function startOf(){let v="";try{v=localStorage.getItem("skin-start-"+prof)||""}catch(e){}if(!v){v=today;try{localStorage.setItem("skin-start-"+prof,v)}catch(e){}}return v}
+function renderProg(){
+  const st=startOf(),days=Math.floor((parse(today)-parse(st))/864e5),w=Math.max(1,Math.floor(days/7)+1);
+  $("wk").textContent=w<=12?"Semana "+w+" de 12":"Semana "+w+" · manutenção";
+  $("wkBar").style.width=Math.min(100,w/12*100)+"%";
+  $("wkMsg").textContent=PH[prof].find(([lim])=>w<=lim)[1];
+  $("startIn").value=st;
+}
+$("startIn").addEventListener("change",e=>{if(!e.target.value)return;try{localStorage.setItem("skin-start-"+prof,e.target.value)}catch(err){}renderProg();renderPhotos()});
+let idb=null;
+const openDb=()=>idb||(idb=new Promise((ok,no)=>{try{const r=indexedDB.open("skincare",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+const tx=async(mode,fn)=>{const db=await openDb();return new Promise((ok,no)=>{const t=db.transaction("photos",mode),st=t.objectStore("photos");const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+let urls=[];
+async function renderPhotos(){
+  const me=prof;let all=[];
+  try{all=(await tx("readonly",st=>st.getAll()))||[]}catch(e){$("phNext").textContent="Este navegador não deixou salvar fotos.";return}
+  if(me!==prof)return;
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const list=all.filter(p=>p.prof===prof).sort((a,b)=>a.date<b.date?-1:1);
+  const st=startOf(),wkOf=d=>Math.max(1,Math.floor((parse(d)-parse(st))/864e5/7)+1);
+  const fig=p=>{const u=URL.createObjectURL(p.blob);urls.push(u);return `<figure><img src="${u}" alt="Foto de ${p.date}"><figcaption>${parse(p.date).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})} · semana ${wkOf(p.date)}</figcaption>`};
+  if(list.length>=2){$("phCmp").hidden=false;$("phCmp").innerHTML=fig(list[0])+"</figure>"+fig(list[list.length-1])+"</figure>"}else{$("phCmp").hidden=true;$("phCmp").innerHTML=""}
+  $("phGrid").innerHTML=list.map(p=>fig(p)+`<button class="del" data-id="${p.id}" aria-label="Apagar foto">✕</button></figure>`).join("");
+  if(!list.length)$("phNext").textContent="Tire a primeira foto hoje, antes de começar.";
+  else{const n=parse(list[list.length-1].date);n.setDate(n.getDate()+28);$("phNext").textContent="Próxima foto: "+n.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})+(list.length>=2?". Abaixo, a primeira e a mais recente lado a lado.":".")}
+}
+$("phIn").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  $("phNext").textContent="Salvando…";
+  try{
+    const img=new Image();const u=URL.createObjectURL(f);img.src=u;await img.decode();
+    const sc=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+    await tx("readwrite",st=>st.put({id:prof+"-"+Date.now(),prof,date:key(new Date()),blob}));
+  }catch(err){$("phNext").textContent="Não consegui salvar essa foto. Tente outra.";return}
+  renderPhotos();
+});
+$("phGrid").addEventListener("click",async e=>{const b=e.target.closest(".del");if(!b)return;try{await tx("readwrite",st=>st.delete(b.dataset.id))}catch(err){}renderPhotos()});
 load();if(prof!=="prod"){renderWeek();render()}
 
 
