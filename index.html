@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skincare">
-<meta name="theme-color" content="#b23a58">
+<meta name="theme-color" content="#a3234f">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf1ef,#1c1216);--card:light-dark(#fff,#291b21);--ink:light-dark(#2b1a20,#f6e7ea);--mute:light-dark(#7d6168,#bfa4ab);--rose:light-dark(#b23a58,#ff8aa6);--blush:light-dark(#f3d3d9,#4a2531);--line:light-dark(#eddcdf,#3a2a30);--sage:light-dark(#4f7a64,#8fc4a7)}
+:root{color-scheme:light dark;--bg:light-dark(#f5e1e7,#1c1216);--card:light-dark(#fff,#2a1b22);--ink:light-dark(#2a141c,#f6e7ea);--mute:light-dark(#6e4d58,#c4a6b0);--rose:light-dark(#a3234f,#ff8fb0);--blush:light-dark(#f6d3de,#4d2434);--line:light-dark(#ebc9d4,#40292f);--sage:light-dark(#4f7a64,#8fc4a7)}
 :root.ele{--bg:light-dark(#eef3f8,#111a23);--card:light-dark(#fff,#1a2633);--ink:light-dark(#16212c,#e6eef6);--mute:light-dark(#5c6b7a,#9fb1c2);--rose:light-dark(#2d5f8f,#8cbcf0);--blush:light-dark(#d5e3f1,#22384d);--line:light-dark(#dce5ee,#2a3a4a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -33,13 +33,13 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 <main>
 
 <style>
-.hero{background:var(--rose);color:#fff;border-radius:28px;padding:26px 22px 22px;margin:0 -4px}
+.hero{background:linear-gradient(150deg,var(--rose),light-dark(#c2416d,#7a2340));color:#fff;border-radius:28px;padding:26px 22px 22px;margin:0 -4px}
 .hero h1{font-size:clamp(34px,8vw,48px)}
 .hero .day{opacity:.85;margin:8px 0 18px;font-weight:600}
-.tonight{background:rgba(255,255,255,.16);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.tonight{background:rgba(0,0,0,.18);border-radius:16px;padding:12px 14px;margin-bottom:16px}
 .tonight b{display:block;font-size:19px}
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ck{border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:18px;min-height:84px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.ck{border:2px solid rgba(255,255,255,.85);background:transparent;color:#fff;border-radius:18px;min-height:84px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
 .ck span{font-size:14px;opacity:.85}
 .ck strong{font-size:20px}
 .ck[aria-pressed=true]{background:#fff;color:var(--rose);border-color:#fff}
@@ -72,7 +72,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 
 <style>
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
-.steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:14px 16px 14px 58px;margin-bottom:10px;position:relative}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 14px 58px;margin-bottom:10px;position:relative}
 .steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--blush);color:var(--rose);font-weight:700;display:grid;place-items:center}
 .steps b{display:block}
 .steps small{color:var(--mute);font-size:14px;display:block;margin-top:2px}
@@ -86,7 +86,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 
 <style>
 .week{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
-.week button{flex:1 0 54px;border:0;background:var(--card);border-radius:14px;min-height:64px;padding:8px 4px;font-size:13px;line-height:1.2}
+.week button{flex:1 0 54px;border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:64px;padding:8px 4px;font-size:13px;line-height:1.2}
 .week button i{display:block;width:10px;height:10px;border-radius:50%;margin:6px auto 0}
 .week button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:-4px 0 14px}
@@ -102,7 +102,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 </section>
 
 <style>
-.cal{background:var(--card);border-radius:22px;padding:16px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
 .calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .calHead b{font-size:18px;text-transform:capitalize}
 .calHead button{border:0;background:var(--blush);color:var(--rose);border-radius:50%;width:44px;height:44px;font-size:20px}
@@ -132,7 +132,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 </section>
 
 <style>
-.skin{background:var(--card);border-radius:22px;padding:18px}
+.skin{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
 .skin ul{margin:8px 0 0;padding-left:20px}
 .skin li{margin-bottom:6px}
 .rules li b{color:var(--rose)}
@@ -210,7 +210,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .cat{margin-top:26px}
 .cat h2{font-size:24px;margin-bottom:10px}
 .pl{list-style:none;margin:0;padding:0}
-.pl li{background:var(--card);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.pl li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
 .pl .nm{flex:1}
 .pl .nm b{display:block;font-weight:600}
 .pl .nm small{color:var(--mute);font-size:13px}
