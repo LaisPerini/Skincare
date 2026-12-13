@@ -156,6 +156,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
     <ul class="note" style="margin:8px 0 0;padding-left:20px">
       <li><b>Vitacid (tretinoína) e Celimax Retinal:</b> retinoides, como o adapaleno. Só um por vez; tretinoína é remédio, use só com receita.</li>
       <li><b>Próximos na fila do domingo:</b> quando o Mix-01 acabar, entra o tônico Principia AL-7; depois o SkinCeuticals Blemish + Age. Um de cada vez, sempre no lugar do anterior.</li>
+      <li><b>Para alternar quando quiser:</b> Génifique Yeux (olhos, qualquer noite), Medicube PDRN e Olay Collagen Peptide, no lugar do Génifique nas noites de recuperação.</li>
       <li><b>Olay Vitamin C + Peptide 24:</b> pode entrar de manhã no lugar do Zella depois que a acne acalmar.</li>
       <li><b>Esfoliante Neutrogena:</b> os grânulos irritam pele em uso de retinoide. O Mix-01 já faz esse papel com mais suavidade.</li>
     </ul>
@@ -169,7 +170,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 const P={
   mic:["Água micelar Neutrogena Purified Skin","No algodão, sem esfregar, para tirar protetor e maquiagem."],
   bi:["Lancôme Bi-Facil","Só se tiver maquiagem nos olhos. Agite antes."],
-  rad:["Lancôme Crème Radiance","Faça espuma com água morna, massageie 30 segundos e enxágue."],
+  rad:["Limpeza","Bi-Facil nos olhos se tiver maquiagem, água micelar no algodão e depois Lancôme Crème Radiance com água morna."],
   radAm:["Lancôme Crème Radiance ou só água","De manhã, se a pele não estiver oleosa, água já basta."],
   zella:["Zella ácido azelaico 15%","Camada fina no rosto todo. Pode formigar nos primeiros dias; se arder forte, use dia sim, dia não."],
   eye:["Lancôme Génifique Yeux Ultimate","Um grão de arroz ao redor dos olhos, com batidinhas."],
@@ -182,14 +183,14 @@ const P={
   pdrn:["Medicube PDRN Booster Gel","Uma camada para acalmar e hidratar."],
   gen:["Lancôme Génifique Ultimate","1 conta-gotas, pressionando com as mãos."],
   olay:["Olay Collagen Peptide Sérum","2 a 3 gotas para firmeza."],
-  cream:["Lancôme Absolue Longevity ou Medicube Triple Collagen","Alterne os dois. Pele ressecada? Use o Dr. C.Tuna Rich Moisturizer no lugar."],
+  cream:["Um creme: Absolue Longevity ou Medicube Triple Collagen","Escolha um por noite. Pele ressecada? Use o Dr. C.Tuna Rich Moisturizer."],
   cica:["La Roche-Posay Cicaplast Baume B5+","Camada fina para acalmar e recuperar a barreira depois do ácido."]
 };
-const AM=["radAm","zella","eye","cosrx","spf"];
+const AM=["radAm","zella","cosrx","spf"];
 const N={
-  ada:{name:"Noite do adapaleno",color:"var(--rose)",steps:["bi","mic","rad","dry","ada","cera","eye"]},
-  rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["bi","mic","rad","pdrn","gen","olay","cream","eye"]},
-  exf:{name:"Noite do Principia Mix-01",color:"#c99a3d",steps:["bi","mic","rad","mix","gen","cica","eye"]}
+  ada:{name:"Noite do adapaleno",color:"var(--rose)",steps:["rad","dry","ada","cera"]},
+  rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["rad","gen","cream"]},
+  exf:{name:"Noite do Principia Mix-01",color:"#c99a3d",steps:["rad","mix","cica"]}
 };
 const PLAN=["exf","ada","rec","ada","rec","ada","rec"];
 const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
