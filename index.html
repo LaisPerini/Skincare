@@ -52,7 +52,8 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .tabs button{flex:1;border:0;background:none;border-radius:999px;min-height:44px;font-weight:700;color:var(--mute)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
-<div class="tabs" id="tabs"><button data-p="eu" aria-pressed="true">Eu</button><button data-p="ele" aria-pressed="false">Marido</button></div>
+<div class="tabs" id="tabs"><button data-p="eu" aria-pressed="true">Eu</button><button data-p="ele" aria-pressed="false">Marido</button><button data-p="prod" aria-pressed="false">Produtos</button></div>
+<div id="routine">
 <div class="hero">
   <h1 id="title">Minha rotina de skincare</h1>
   <div class="day" id="dayLabel"></div>
@@ -198,6 +199,40 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
   </div>
   </div>
 </section>
+</div>
+
+<style>
+#prodView h1{font-size:clamp(34px,8vw,48px);margin:4px 0 6px}
+.pSum{display:flex;gap:22px;margin:10px 0 6px;font-size:14px;color:var(--mute)}
+.pSum b{display:block;font-size:26px;color:var(--ink);line-height:1.1}
+.cat{margin-top:26px}
+.cat h2{font-size:24px;margin-bottom:10px}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{background:var(--card);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.pl .nm{flex:1}
+.pl .nm b{display:block;font-weight:600}
+.pl .nm small{color:var(--mute);font-size:13px}
+.pl li.out .nm b{text-decoration:line-through;color:var(--mute)}
+.pl li.out{opacity:.7}
+.st{border:0;border-radius:999px;min-height:44px;min-width:104px;padding:0 12px;font-size:14px;font-weight:700;background:var(--blush);color:var(--rose)}
+.st.low{background:#f6e2b8;color:#7a5410}
+.st.out{background:var(--line);color:var(--mute)}
+.wish{display:flex;gap:8px;margin-bottom:10px}
+.wish input{flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--card);color:var(--ink)}
+.wish button,.rm{border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--rose);color:#fff;font-weight:700}
+.rm{background:none;color:var(--mute);min-width:44px;padding:0}
+</style>
+<section id="prodView" hidden>
+  <h1>Meus produtos</h1>
+  <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. A ideia é ir usando tudo até acabar.</p>
+  <div class="pSum"><div><b id="cHave">0</b>tenho</div><div><b id="cLow">0</b>acabando</div><div><b id="cOut">0</b>acabaram</div></div>
+  <div id="prodList"></div>
+  <div class="cat">
+    <h2>Quero comprar depois</h2>
+    <form class="wish" id="wishForm"><input id="wishIn" placeholder="Ex.: protetor com cor" aria-label="Produto para comprar depois"><button>Adicionar</button></form>
+    <ul class="pl" id="wishList"></ul>
+  </div>
+</section>
 
 </main>
 
@@ -245,7 +280,7 @@ const PR={
   }}
 };
 let prof="eu",AM,N,PLAN;
-try{if(PR[localStorage.getItem("skin-tab")])prof=localStorage.getItem("skin-tab")}catch(e){}
+try{const t=localStorage.getItem("skin-tab");if(PR[t]||t==="prod")prof=t}catch(e){}
 const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const WDL=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const $=id=>document.getElementById(id);
@@ -253,6 +288,28 @@ const pad=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=[
+  ["Limpeza",[["mic","Água micelar Neutrogena Purified Skin","Eu"],["bi","Lancôme Bi-Facil","Eu"],["rad","Lancôme Crème Radiance","Os dois"],["nexf","Esfoliante Neutrogena Purified Skin","Fora da rotina"]]],
+  ["Tônicos e ácidos",[["mix","Principia Mix-01","Eu"],["al7","Principia Tônico AL-7","Fila"],["pad","Medicube Zero Pore Pad","Marido"],["skc","SkinCeuticals Blemish + Age Defense","Fila"]]],
+  ["Tratamento",[["ada","Adapaleno 1 mg/g","Eu"],["zella","Zella ácido azelaico 15%","Eu"],["ret","Celimax Retinal Shot","Marido"],["vit","Vitacid tretinoína","Fora da rotina, só com receita"]]],
+  ["Séruns",[["gen","Lancôme Génifique Ultimate","Eu"],["vitc","Olay Vitamin C + Peptide 24","Marido"],["olay","Olay Collagen Peptide","Para alternar"],["pdrn","Medicube PDRN Booster Gel","Para alternar"]]],
+  ["Hidratantes e olhos",[["cosrx","COSRX Green Tea Aqua Soothing Gel Cream","Eu"],["cera","CeraVe PM Loção Hidratante","Os dois"],["medi","Medicube Triple Collagen Cream","Os dois"],["abs","Lancôme Absolue Longevity Soft Cream","Eu"],["tuna","Dr. C.Tuna Age Reversist Rich Moisturizer","Pele ressecada"],["cica","La Roche-Posay Cicaplast Baume B5+","Eu"],["yeux","Lancôme Génifique Yeux Ultimate","Para alternar"]]],
+  ["Protetor solar",[["spf","La Roche-Posay Anthelios 100","Os dois"]]]
+];
+const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:""};
+let pst={},wish=[];
+try{pst=JSON.parse(localStorage.getItem("skin-prods")||"{}")||{}}catch(e){}
+try{wish=JSON.parse(localStorage.getItem("skin-wish")||"[]")||[]}catch(e){}
+const saveP=()=>{try{localStorage.setItem("skin-prods",JSON.stringify(pst));localStorage.setItem("skin-wish",JSON.stringify(wish))}catch(e){}};
+function renderProd(){
+  $("prodList").innerHTML=CATS.map(([c,items])=>`<div class="cat"><h2>${c}</h2><ul class="pl">${items.map(([id,nm,who])=>{const v=pst[id]||"";return `<li class="${v}"><div class="nm"><b>${nm}</b><small>${who}</small></div><button class="st ${v}" data-id="${id}">${ST[v]}</button></li>`}).join("")}</ul></div>`).join("");
+  const all=CATS.flatMap(c=>c[1]).map(i=>pst[i[0]]||"");
+  $("cHave").textContent=all.filter(v=>v==="").length;$("cLow").textContent=all.filter(v=>v==="low").length;$("cOut").textContent=all.filter(v=>v==="out").length;
+  $("wishList").innerHTML=wish.length?wish.map((w,i)=>`<li><div class="nm"><b>${esc(w)}</b></div><button class="rm" data-i="${i}" aria-label="Remover">✕</button></li>`).join(""):'<li><div class="nm"><small>Nada ainda. Anote aqui o que quiser comprar quando os atuais acabarem.</small></div></li>';
+}
+$("prodList").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;const id=b.dataset.id;const v=NEXT[pst[id]||""];if(v)pst[id]=v;else delete pst[id];saveP();renderProd()});
+$("wishForm").addEventListener("submit",e=>{e.preventDefault();const v=$("wishIn").value.trim();if(!v)return;wish.push(v);$("wishIn").value="";saveP();renderProd()});
+$("wishList").addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;wish.splice(+b.dataset.i,1);saveP();renderProd()});
 
 let data={};
 const now=new Date();
@@ -260,6 +317,10 @@ let today=key(now), sel=today, viewY=now.getFullYear(), viewM=now.getMonth(), ni
 
 const stepHtml=k=>{const[p,h]=P[k];const opt=k==="bi"||k==="dry";return `<li class="${k==="bi"?"opt":""}">${opt?"":""}<b>${p}</b><small>${h}</small></li>`};
 function load(){
+  for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
+  try{localStorage.setItem("skin-tab",prof)}catch(e){}
+  const isP=prof==="prod";$("routine").hidden=isP;$("prodView").hidden=!isP;
+  if(isP){document.title="Meus produtos";renderProd();return}
   const p=PR[prof];AM=p.AM;N=p.N;PLAN=p.PLAN;
   data={};try{data=JSON.parse(localStorage.getItem(p.store)||"{}")||{}}catch(e){}
   try{localStorage.setItem("skin-tab",prof)}catch(e){}
@@ -269,7 +330,7 @@ function load(){
   $("amSteps").innerHTML=AM.map(stepHtml).join("");
   $("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
 }
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.p===prof)return;prof=b.dataset.p;load();renderWeek();render()});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.p===prof)return;prof=b.dataset.p;load();if(prof!=="prod"){renderWeek();render()}window.scrollTo(0,0)});
 
 function renderWeek(){
   $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[PLAN[i]].color}"></i></button>`).join("");
@@ -320,11 +381,11 @@ function toggle(f){const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;render();
 $("ckAm").addEventListener("click",()=>toggle("am"));
 $("ckPm").addEventListener("click",()=>toggle("pm"));
 
-load();renderWeek();render();
+load();if(prof!=="prod"){renderWeek();render()}
 
 
 
-setInterval(()=>{const k=key(new Date());if(k!==today){const was=sel===today;today=k;if(was)sel=k;render()}},60000);
+setInterval(()=>{const k=key(new Date());if(k!==today){const was=sel===today;today=k;if(was)sel=k;if(prof!=="prod")render()}},60000);
 }
 </script>
 </body>
