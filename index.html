@@ -145,7 +145,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
     <div class="calKey"><span>Bolinha 1 = manhã · Bolinha 2 = noite</span><span>Dia rosa = os dois feitos</span></div>
   </div>
   <p class="note">Toque num dia passado para corrigir o check-in dele.</p>
-  <p class="note">Os check-ins ficam salvos neste aparelho.</p>
+  <p class="note" id="sync">Carregando…</p>
 </section>
 
 <style>
@@ -156,11 +156,12 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .cmp img,.phs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;background:var(--card)}
 figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 .phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ph0{aspect-ratio:3/4;border-radius:14px;background:var(--card)}
 .phs .del{position:absolute;top:4px;right:4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff}
 </style>
 <section>
   <h2>Fotos de progresso</h2>
-  <p class="note" style="margin-top:0">Uma foto a cada 4 semanas, com a mesma luz e o mesmo ângulo. Ficam salvas só neste aparelho.</p>
+  <p class="note" style="margin-top:0">Uma foto a cada 4 semanas, com a mesma luz e o mesmo ângulo. Ficam salvas e aparecem nos dois celulares.</p>
   <label class="addPh">Adicionar foto<input type="file" accept="image/*" id="phIn"></label>
   <p class="note" id="phNext"></p>
   <div class="cmp" id="phCmp" hidden></div>
@@ -246,34 +247,68 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 .cat{margin-top:26px}
 .cat h2{font-size:24px;margin-bottom:10px}
 .pl{list-style:none;margin:0;padding:0}
-.pl li{background:var(--card);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.pl li{background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:8px}
+.pl li.row{display:flex;align-items:center;gap:10px}
 .pl .nm{flex:1}
 .pl .nm b{display:block;font-weight:600}
 .pl .nm small{color:var(--mute);font-size:13px}
 .pl li.out .nm b{text-decoration:line-through;color:var(--mute)}
 .pl li.out{opacity:.7}
-.st{border:0;border-radius:999px;min-height:44px;min-width:104px;padding:0 12px;font-size:14px;font-weight:700;background:var(--blush);color:var(--rose)}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ctl input{flex:1;min-width:0}
+.st{border:0;border-radius:999px;min-height:44px;min-width:100px;padding:0 12px;font-size:14px;font-weight:700;background:var(--blush);color:var(--num)}
 .st.low{background:#f6e2b8;color:#7a5410}
 .st.out{background:var(--line);color:var(--mute)}
+.fld{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
 .wish{display:flex;gap:8px;margin-bottom:10px}
-.wish input{flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--card);color:var(--ink)}
-.wish button,.rm{border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--rose);color:#fff;font-weight:700}
-.rm{background:none;color:var(--mute);min-width:44px;padding:0}
+.wish input{flex:1}
+.btn{border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--rose);color:#fff;font-weight:700}
+.rm{border:0;border-radius:14px;min-height:44px;background:none;color:var(--mute);min-width:44px;padding:0}
+.addf{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px}
+.addf label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 </style>
 <section id="prodView" hidden>
   <h1>Meus produtos</h1>
-  <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. A ideia é ir usando tudo até acabar.</p>
+  <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. Ao lado, anote quando abriu.</p>
   <div class="pSum"><div><b id="cHave">0</b>tenho</div><div><b id="cLow">0</b>acabando</div><div><b id="cOut">0</b>acabaram</div></div>
   <div id="prodList"></div>
   <div class="cat">
+    <h2>Adicionar produto</h2>
+    <form class="addf" id="addForm">
+      <label>Nome<input class="fld" id="addName" required placeholder="Ex.: Sérum de niacinamida"></label>
+      <label>Tipo<select class="fld" id="addCat"></select></label>
+      <label>Quem usa<input class="fld" id="addWho" placeholder="Eu, Marido ou Os dois"></label>
+      <label>Aberto em (opcional)<input class="fld" type="date" id="addOpen"></label>
+      <button class="btn">Adicionar produto</button>
+    </form>
+  </div>
+  <div class="cat">
     <h2>Quero comprar depois</h2>
-    <form class="wish" id="wishForm"><input id="wishIn" placeholder="Ex.: sérum de vitamina C" aria-label="Produto para comprar depois"><button>Adicionar</button></form>
+    <form class="wish" id="wishForm"><input class="fld" id="wishIn" placeholder="Ex.: sérum de vitamina C" aria-label="Produto para comprar depois"><button class="btn">Adicionar</button></form>
     <ul class="pl" id="wishList"></ul>
   </div>
 </section>
 
 </main>
 
+<style>
+#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:20px;z-index:10}
+#login[hidden]{display:none}
+#login form{background:var(--card);border-radius:24px;padding:24px;width:100%;max-width:380px;display:grid;gap:12px}
+#login h2{font-size:30px}
+#loginErr{color:var(--num);font-size:14px;margin:0;min-height:1em}
+</style>
+<div id="login" hidden>
+  <form id="loginForm">
+    <h2>Nossa rotina de skincare</h2>
+    <p class="note" style="margin:0">Digite a senha da casa. Ela fica salva neste celular, então só precisa entrar uma vez.</p>
+    <input class="fld" type="password" id="pw" autocomplete="current-password" placeholder="Senha" aria-label="Senha">
+    <button class="btn" id="pwBtn">Entrar</button>
+    <p id="loginErr"></p>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const P={
@@ -320,65 +355,34 @@ const PR={
   }}
 };
 let prof="eu",AM,N,PLAN;
-try{const t=localStorage.getItem("skin-tab");if(PR[t]||t==="prod")prof=t}catch(e){}
 const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const WDL=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CATS=[
-  ["Limpeza",[["mic","Água micelar Neutrogena Purified Skin","Eu"],["bi","Lancôme Bi-Facil","Eu"],["rad","Lancôme Crème Radiance","Os dois"],["nexf","Esfoliante Neutrogena Purified Skin","Fora da rotina"]]],
-  ["Tônicos e ácidos",[["mix","Principia Mix-01","Eu"],["al7","Principia Tônico AL-7","Fila"],["pad","Medicube Zero Pore Pad","Marido"],["skc","SkinCeuticals Blemish + Age Defense","Fila"]]],
-  ["Tratamento",[["ada","Adapaleno 1 mg/g","Eu"],["zella","Zella ácido azelaico 15%","Eu"],["ret","Celimax Retinal Shot","Marido"],["vit","Vitacid tretinoína","Fora da rotina, só com receita"]]],
-  ["Séruns",[["gen","Lancôme Génifique Ultimate","Eu"],["vitc","Olay Vitamin C + Peptide 24","Marido"],["olay","Olay Collagen Peptide","Para alternar"],["pdrn","Medicube PDRN Booster Gel","Para alternar"]]],
-  ["Hidratantes e olhos",[["cosrx","COSRX Green Tea Aqua Soothing Gel Cream","Eu"],["cera","CeraVe PM Loção Hidratante","Os dois"],["medi","Medicube Triple Collagen Cream","Os dois"],["abs","Lancôme Absolue Longevity Soft Cream","Eu"],["tuna","Dr. C.Tuna Age Reversist Rich Moisturizer","Pele ressecada"],["cica","La Roche-Posay Cicaplast Baume B5+","Eu"],["yeux","Lancôme Génifique Yeux Ultimate","Para alternar"]]],
-  ["Aparelhos",[["tune","Medicube AGE-R Ultra Tune 40.68","Os dois, nas noites de recuperação"]]],
-  ["Protetor solar",[["spf","La Roche-Posay Anthelios 100","Os dois"],["umb","Protetor Umbrella com cor, bege claro","Eu"],["ucov","La Roche-Posay Anthelios Ultra Cover com cor","Eu"]]]
-];
-let opn={};try{opn=JSON.parse(localStorage.getItem("skin-open")||"{}")||{}}catch(e){}
-const PAO={vitc:3,gen:6,ret:6,mix:6,al7:6,pad:6,zella:6,ada:6};
-function monthsSince(d){const a=parse(d),b=new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m)}
-const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:""};
-let pst={},wish=[];
-try{pst=JSON.parse(localStorage.getItem("skin-prods")||"{}")||{}}catch(e){}
-try{wish=JSON.parse(localStorage.getItem("skin-wish")||"[]")||[]}catch(e){}
-const saveP=()=>{try{localStorage.setItem("skin-prods",JSON.stringify(pst));localStorage.setItem("skin-wish",JSON.stringify(wish))}catch(e){}};
-function renderProd(){
-  $("prodList").innerHTML=CATS.map(([c,items])=>`<div class="cat"><h2>${c}</h2><ul class="pl">${items.map(([id,nm,who])=>{const v=pst[id]||"";const od=opn[id]||"";const age=od?monthsSince(od):null;const lim=PAO[id]||12;const warn=age!==null&&age>=lim;return `<li class="${v}"><div class="nm"><b>${nm}</b><small>${who}${age!==null?" · aberto há "+(age<1?"menos de 1 mês":age+(age===1?" mês":" meses")):""}${warn?" · confira cor e cheiro, pode ter perdido efeito":""}</small><label class="note" style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px">Aberto em <input type="date" class="od" data-id="${id}" value="${od}"></label></div><button class="st ${v}" data-id="${id}">${ST[v]}</button></li>`}).join("")}</ul></div>`).join("");
-  const all=CATS.flatMap(c=>c[1]).map(i=>pst[i[0]]||"");
-  $("cHave").textContent=all.filter(v=>v==="").length;$("cLow").textContent=all.filter(v=>v==="low").length;$("cOut").textContent=all.filter(v=>v==="out").length;
-  $("wishList").innerHTML=wish.length?wish.map((w,i)=>`<li><div class="nm"><b>${esc(w)}</b></div><button class="rm" data-i="${i}" aria-label="Remover">✕</button></li>`).join(""):'<li><div class="nm"><small>Nada ainda. Anote aqui o que quiser comprar quando os atuais acabarem.</small></div></li>';
-}
-$("prodList").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;const id=b.dataset.id;const v=NEXT[pst[id]||""];if(v)pst[id]=v;else delete pst[id];saveP();renderProd()});
-$("prodList").addEventListener("change",e=>{const t=e.target.closest(".od");if(!t)return;if(t.value)opn[t.dataset.id]=t.value;else delete opn[t.dataset.id];try{localStorage.setItem("skin-open",JSON.stringify(opn))}catch(e){}renderProd()});
-$("wishForm").addEventListener("submit",e=>{e.preventDefault();const v=$("wishIn").value.trim();if(!v)return;wish.push(v);$("wishIn").value="";saveP();renderProd()});
-$("wishList").addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;wish.splice(+b.dataset.i,1);saveP();renderProd()});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
+const SB_URL="https://retzklmmeqghnogrfhsy.supabase.co",SB_KEY="sb_publishable_6iekVGwM7Ob-jUPFhPq75w_6uRQe9gc",EMAIL="casa@skincare.app";
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshSession:true}}):null;
+const CAT_ORDER=["Limpeza","Tônicos e ácidos","Tratamento","Séruns","Hidratantes e olhos","Aparelhos","Protetor solar","Outros"];
+const PAO={vitc:3,gen:6,ret:6,mix:6,al7:6,pad:6,zella:6,ada:6};
+const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:""};
+
+// estado (cache local para abrir rápido; a fonte é o banco)
+let S=LS.get("skin-cache",null)||{ck:{eu:LS.get("skin-checkins",{}),ele:LS.get("skin-checkins-ele",{})},products:[],wish:[],settings:{},photos:[]};
+const saveCache=()=>LS.set("skin-cache",S);
 let data={};
 const now=new Date();
-let today=key(now), sel=today, viewY=now.getFullYear(), viewM=now.getMonth(), nightDay=now.getDay();
+let today=key(now),sel=today,viewY=now.getFullYear(),viewM=now.getMonth(),nightDay=now.getDay();
+const tab=LS.get("skin-tab-v2",null);if(tab==="ele"||tab==="prod")prof=tab;
 
-const stepHtml=k=>{const[p,h]=P[k];const opt=k==="bi"||k==="dry";return `<li class="${k==="bi"?"opt":""}">${opt?"":""}<b>${p}</b><small>${h}</small></li>`};
-function load(){
-  for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
-  try{localStorage.setItem("skin-tab",prof)}catch(e){}
-  const isP=prof==="prod";$("routine").hidden=isP;$("prodView").hidden=!isP;
-  if(isP){document.documentElement.classList.remove("ele");document.title="Meus produtos";renderProd();return}
-  document.documentElement.classList.toggle("ele",prof==="ele");
-  const p=PR[prof];AM=p.AM;N=p.N;PLAN=p.PLAN;
-  data={};try{data=JSON.parse(localStorage.getItem(p.store)||"{}")||{}}catch(e){}
-  try{localStorage.setItem("skin-tab",prof)}catch(e){}
-  $("title").textContent=p.title;document.title=p.title;
-  for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
-  for(const d of document.querySelectorAll("section [data-p]"))d.hidden=d.dataset.p!==prof;
-  $("amSteps").innerHTML=AM.map(stepHtml).join("");
-  if(typeof PH!=="undefined"){renderProg();renderPhotos()}
-  $("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
-}
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.p===prof)return;prof=b.dataset.p;load();if(prof!=="prod"){renderWeek();render()}window.scrollTo(0,0)});
+const status=t=>{$("sync").textContent=t};
+async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(okMsg)status(okMsg);return r}catch(e){status("Sem conexão agora. Tente de novo quando a internet voltar.");throw e}}
 
+/* ---------- rotina ---------- */
+const stepHtml=k=>{const[p,h]=P[k];return `<li><b>${p}</b><small>${h}</small></li>`};
 function renderWeek(){
   $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[PLAN[i]].color}"></i></button>`).join("");
   const n=N[PLAN[nightDay]];
@@ -386,7 +390,6 @@ function renderWeek(){
   $("pmSteps").innerHTML=n.steps.map(stepHtml).join("");
 }
 $("week").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nightDay=+b.dataset.d;renderWeek()});
-
 function streak(){
   let d=new Date(now),s=0;const t=data[key(d)];
   if(!(t&&t.am&&t.pm))d.setDate(d.getDate()-1);
@@ -394,8 +397,7 @@ function streak(){
   return s;
 }
 function renderTop(){
-  const d=parse(sel),v=data[sel]||{};
-  const isToday=sel===today;
+  const d=parse(sel),v=data[sel]||{},isToday=sel===today;
   $("dayLabel").textContent=(isToday?"Hoje, ":"Editando ")+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
   const n=N[PLAN[d.getDay()]];
   $("tonight").innerHTML=`<span>${isToday?"Hoje à noite":"Noite desse dia"}</span><b>${n.name}</b>`;
@@ -422,17 +424,19 @@ $("grid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
 $("prevM").addEventListener("click",()=>{viewM--;if(viewM<0){viewM=11;viewY--}renderCal()});
 $("nextM").addEventListener("click",()=>{viewM++;if(viewM>11){viewM=0;viewY++}renderCal()});
 $("backToday").addEventListener("click",()=>{sel=today;viewY=now.getFullYear();viewM=now.getMonth();render()});
-
-function save(k){try{localStorage.setItem(PR[prof].store,JSON.stringify(data))}catch(e){}}
-function toggle(f){const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;render();save(sel)}
+function toggle(f){
+  const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;S.ck[prof]=data;saveCache();render();
+  if(sb)run(sb.from("checkins").upsert({prof,day:sel,am:!!v.am,pm:!!v.pm,updated_at:new Date().toISOString()}),"Salvo.").catch(()=>{});
+}
 $("ckAm").addEventListener("click",()=>toggle("am"));
 $("ckPm").addEventListener("click",()=>toggle("pm"));
 
+/* ---------- contador ---------- */
 const PH={
   eu:[[2,"Adaptação: a pele pode ressecar, repuxar ou descascar um pouco. Se arder, use o Cicaplast."],[6,"Fase de purging: as espinhas podem aumentar antes de melhorar. É esperado, não pare."],[10,"Menos espinhas novas e pele menos oleosa devem começar a aparecer."],[12,"Hora de comparar as fotos. Se não melhorou bem, vale procurar a dermatologista."],[999,"Manutenção: continue a rotina. As marcas seguem clareando nos próximos meses."]],
   ele:[[2,"Adaptação: pode ressecar ou descascar. Por isso o retinal começa só 2 noites por semana."],[4,"Se a pele estiver tranquila, já pode passar para 3 noites de retinal."],[10,"Pele mais lisa e uniforme costuma aparecer primeiro. As manchas clareiam devagar."],[12,"Hora de comparar as fotos. Rugas e manchas continuam melhorando até uns 6 meses."],[999,"Manutenção: continue a rotina e o protetor todo dia."]]
 };
-function startOf(){let v="";try{v=localStorage.getItem("skin-start-"+prof)||""}catch(e){}if(!v){v=today;try{localStorage.setItem("skin-start-"+prof,v)}catch(e){}}return v}
+const startOf=()=>S.settings["start-"+prof]||LS.get("skin-start-"+prof,null)||today;
 function renderProg(){
   const st=startOf(),days=Math.floor((parse(today)-parse(st))/864e5),w=Math.max(1,Math.floor(days/7)+1);
   $("wk").textContent=w<=12?"Semana "+w+" de 12":"Semana "+w+" · manutenção";
@@ -440,42 +444,146 @@ function renderProg(){
   $("wkMsg").textContent=PH[prof].find(([lim])=>w<=lim)[1];
   $("startIn").value=st;
 }
-$("startIn").addEventListener("change",e=>{if(!e.target.value)return;try{localStorage.setItem("skin-start-"+prof,e.target.value)}catch(err){}renderProg();renderPhotos()});
-let idb=null;
-const openDb=()=>idb||(idb=new Promise((ok,no)=>{try{const r=indexedDB.open("skincare",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
-const tx=async(mode,fn)=>{const db=await openDb();return new Promise((ok,no)=>{const t=db.transaction("photos",mode),st=t.objectStore("photos");const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
-let urls=[];
+function setStart(v){S.settings["start-"+prof]=v;saveCache();if(sb)run(sb.from("settings").upsert({key:"start-"+prof,value:v}),"Salvo.").catch(()=>{})}
+$("startIn").addEventListener("change",e=>{if(!e.target.value)return;setStart(e.target.value);renderProg();renderPhotos()});
+
+/* ---------- fotos ---------- */
+let signed={};
 async function renderPhotos(){
-  const me=prof;let all=[];
-  try{all=(await tx("readonly",st=>st.getAll()))||[]}catch(e){$("phNext").textContent="Este navegador não deixou salvar fotos.";return}
+  const me=prof,list=S.photos.filter(p=>p.prof===prof).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.id<b.id?-1:1);
+  const need=list.map(p=>p.path).filter(p=>!signed[p]);
+  if(need.length&&sb){try{const r=await sb.storage.from("photos").createSignedUrls(need,60*60*24);(r.data||[]).forEach(x=>{if(x.signedUrl)signed[x.path]=x.signedUrl})}catch(e){}}
   if(me!==prof)return;
-  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
-  const list=all.filter(p=>p.prof===prof).sort((a,b)=>a.date<b.date?-1:1);
   const st=startOf(),wkOf=d=>Math.max(1,Math.floor((parse(d)-parse(st))/864e5/7)+1);
-  const fig=p=>{const u=URL.createObjectURL(p.blob);urls.push(u);return `<figure><img src="${u}" alt="Foto de ${p.date}"><figcaption>${parse(p.date).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})} · semana ${wkOf(p.date)}</figcaption>`};
-  if(list.length>=2){$("phCmp").hidden=false;$("phCmp").innerHTML=fig(list[0])+"</figure>"+fig(list[list.length-1])+"</figure>"}else{$("phCmp").hidden=true;$("phCmp").innerHTML=""}
-  $("phGrid").innerHTML=list.map(p=>fig(p)+`<button class="del" data-id="${p.id}" aria-label="Apagar foto">✕</button></figure>`).join("");
+  const fig=(p,del)=>`<figure>${signed[p.path]?`<img src="${esc(signed[p.path])}" alt="Foto de ${esc(p.day)}">`:`<div class="ph0"></div>`}<figcaption>${parse(p.day).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})} · semana ${wkOf(p.day)}</figcaption>${del?`<button class="del" data-id="${esc(p.id)}" aria-label="Apagar foto">✕</button>`:""}</figure>`;
+  if(list.length>=2){$("phCmp").hidden=false;$("phCmp").innerHTML=fig(list[0])+fig(list[list.length-1])}else{$("phCmp").hidden=true;$("phCmp").innerHTML=""}
+  $("phGrid").innerHTML=list.map(p=>fig(p,true)).join("");
   if(!list.length)$("phNext").textContent="Tire a primeira foto hoje, antes de começar.";
-  else{const n=parse(list[list.length-1].date);n.setDate(n.getDate()+28);$("phNext").textContent="Próxima foto: "+n.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})+(list.length>=2?". Abaixo, a primeira e a mais recente lado a lado.":".")}
+  else{const n=parse(list[list.length-1].day);n.setDate(n.getDate()+28);$("phNext").textContent="Próxima foto: "+n.toLocaleDateString("pt-BR",{day:"numeric",month:"long"})+(list.length>=2?". Abaixo, a primeira e a mais recente lado a lado.":".")}
+}
+async function shrink(file){
+  const img=new Image(),u=URL.createObjectURL(file);img.src=u;await img.decode();
+  const sc=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+  c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+}
+async function uploadPhoto(blob,p,day){
+  const id=p+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),path=p+"/"+id+".jpg";
+  await run(sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"}));
+  await run(sb.from("photos").insert({id,prof:p,day,path}));
+  S.photos.push({id,prof:p,day,path});saveCache();
 }
 $("phIn").addEventListener("change",async e=>{
-  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-  $("phNext").textContent="Salvando…";
-  try{
-    const img=new Image();const u=URL.createObjectURL(f);img.src=u;await img.decode();
-    const sc=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
-    await tx("readwrite",st=>st.put({id:prof+"-"+Date.now(),prof,date:key(new Date()),blob}));
-  }catch(err){$("phNext").textContent="Não consegui salvar essa foto. Tente outra.";return}
+  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f||!sb)return;
+  $("phNext").textContent="Enviando a foto…";
+  try{await uploadPhoto(await shrink(f),prof,today)}catch(err){$("phNext").textContent="Não consegui enviar essa foto. Confira a internet e tente de novo.";return}
   renderPhotos();
 });
-$("phGrid").addEventListener("click",async e=>{const b=e.target.closest(".del");if(!b)return;try{await tx("readwrite",st=>st.delete(b.dataset.id))}catch(err){}renderPhotos()});
-load();if(prof!=="prod"){renderWeek();render()}
+$("phGrid").addEventListener("click",async e=>{
+  const b=e.target.closest(".del");if(!b)return;
+  if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Apagar?";b.style.width="auto";b.style.padding="0 10px";b.style.borderRadius="99px";return}
+  const p=S.photos.find(x=>x.id===b.dataset.id);if(!p)return;
+  try{await run(sb.storage.from("photos").remove([p.path]));await run(sb.from("photos").delete().eq("id",p.id))}catch(err){return}
+  S.photos=S.photos.filter(x=>x.id!==p.id);saveCache();renderPhotos();
+});
 
+/* ---------- produtos ---------- */
+function monthsSince(d){const a=parse(d),b=new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m)}
+const cats=()=>{const c=[...CAT_ORDER];S.products.forEach(p=>{if(!c.includes(p.cat))c.push(p.cat)});return c};
+function renderProd(){
+  const groups=cats().map(c=>[c,S.products.filter(p=>p.cat===c).sort((a,b)=>a.sort-b.sort||(a.created_at<b.created_at?-1:1))]).filter(g=>g[1].length);
+  $("prodList").innerHTML=groups.length?groups.map(([c,items])=>`<div class="cat"><h2>${esc(c)}</h2><ul class="pl">${items.map(p=>{
+    const v=p.status||"",age=p.opened?monthsSince(p.opened):null,warn=age!==null&&age>=(PAO[p.id]||12);
+    return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.who)}${age!==null?" · aberto há "+(age<1?"menos de 1 mês":age+(age===1?" mês":" meses")):""}${warn?" · confira cor e cheiro, pode ter perdido efeito":""}</small></div><div class="ctl"><input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}" aria-label="Aberto em"><button class="st ${esc(v)}" data-id="${esc(p.id)}">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):'<p class="note">Carregando produtos…</p>';
+  const all=S.products.map(p=>p.status||"");
+  $("cHave").textContent=all.filter(v=>v==="").length;$("cLow").textContent=all.filter(v=>v==="low").length;$("cOut").textContent=all.filter(v=>v==="out").length;
+  $("addCat").innerHTML=CAT_ORDER.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("wishList").innerHTML=S.wish.length?S.wish.map(w=>`<li class="row"><div class="nm"><b>${esc(w.item)}</b></div><button class="rm wdel" data-id="${esc(w.id)}" aria-label="Remover">✕</button></li>`).join(""):'<li><div class="nm"><small>Nada ainda. Anote aqui o que quiser comprar quando os atuais acabarem.</small></div></li>';
+}
+const upd=(id,patch)=>{const p=S.products.find(x=>x.id===id);if(!p)return;Object.assign(p,patch);saveCache();renderProd();if(sb)run(sb.from("products").update(patch).eq("id",id),"Salvo.").catch(()=>{})};
+$("prodList").addEventListener("click",e=>{
+  const s=e.target.closest(".st");if(s){const p=S.products.find(x=>x.id===s.dataset.id);upd(s.dataset.id,{status:NEXT[p.status||""]});return}
+  const d=e.target.closest(".pdel");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="Apagar?";return}
+    S.products=S.products.filter(x=>x.id!==d.dataset.id);saveCache();renderProd();if(sb)run(sb.from("products").delete().eq("id",d.dataset.id),"Apagado.").catch(()=>{})}
+});
+$("prodList").addEventListener("change",e=>{const t=e.target.closest(".od");if(t)upd(t.dataset.id,{opened:t.value||null})});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();const name=$("addName").value.trim();if(!name)return;
+  const p={id:"c"+Date.now(),name,cat:$("addCat").value,who:$("addWho").value.trim(),status:"",opened:$("addOpen").value||null,custom:true,sort:999,created_at:new Date().toISOString()};
+  S.products.push(p);saveCache();$("addForm").reset();renderProd();
+  if(sb)run(sb.from("products").insert(p),"Produto adicionado.").catch(()=>{});
+});
+$("wishForm").addEventListener("submit",e=>{
+  e.preventDefault();const item=$("wishIn").value.trim();if(!item)return;
+  const w={id:crypto.randomUUID(),item,created_at:new Date().toISOString()};S.wish.push(w);saveCache();$("wishIn").value="";renderProd();
+  if(sb)run(sb.from("wishlist").insert(w),"Salvo.").catch(()=>{});
+});
+$("wishList").addEventListener("click",e=>{const b=e.target.closest(".wdel");if(!b)return;S.wish=S.wish.filter(w=>w.id!==b.dataset.id);saveCache();renderProd();if(sb)run(sb.from("wishlist").delete().eq("id",b.dataset.id)).catch(()=>{})});
 
+/* ---------- abas ---------- */
+function load(){
+  for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
+  LS.set("skin-tab-v2",prof);
+  const isP=prof==="prod";$("routine").hidden=isP;$("prodView").hidden=!isP;
+  if(isP){document.documentElement.classList.remove("ele");document.title="Meus produtos";renderProd();return}
+  document.documentElement.classList.toggle("ele",prof==="ele");
+  const p=PR[prof];AM=p.AM;N=p.N;PLAN=p.PLAN;data=S.ck[prof]||(S.ck[prof]={});
+  $("title").textContent=p.title;document.title=p.title;
+  for(const d of document.querySelectorAll("section [data-p]"))d.hidden=d.dataset.p!==prof;
+  $("amSteps").innerHTML=AM.map(stepHtml).join("");
+  $("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
+  renderProg();renderPhotos();renderWeek();render();
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.p===prof)return;prof=b.dataset.p;load();window.scrollTo(0,0)});
 
-setInterval(()=>{const k=key(new Date());if(k!==today){const was=sel===today;today=k;if(was)sel=k;if(prof!=="prod")render()}},60000);
+/* ---------- banco ---------- */
+async function fetchAll(){
+  const [c,p,w,s,ph]=await Promise.all([sb.from("checkins").select("prof,day,am,pm"),sb.from("products").select("*"),sb.from("wishlist").select("*").order("created_at"),sb.from("settings").select("*"),sb.from("photos").select("*")]);
+  for(const r of [c,p,w,s,ph])if(r.error)throw r.error;
+  const ck={eu:{},ele:{}};c.data.forEach(r=>{(ck[r.prof]||(ck[r.prof]={}))[r.day]={am:r.am,pm:r.pm}});
+  const st={};s.data.forEach(r=>st[r.key]=r.value);
+  S={ck,products:p.data,wish:w.data,settings:st,photos:ph.data};saveCache();
+}
+// leva para o banco o que foi marcado antes, quando tudo ficava só no celular
+async function migrateLocal(){
+  if(LS.get("skin-migrated",false))return;
+  const rows=[];
+  for(const[p,k]of[["eu","skin-checkins"],["ele","skin-checkins-ele"]]){const d=LS.get(k,{});for(const[day,v]of Object.entries(d))if(v.am||v.pm)rows.push({prof:p,day,am:!!v.am,pm:!!v.pm})}
+  if(rows.length){const{data:ex}=await sb.from("checkins").select("prof,day");const have=new Set((ex||[]).map(r=>r.prof+r.day));const add=rows.filter(r=>!have.has(r.prof+r.day));if(add.length)await sb.from("checkins").insert(add)}
+  const pst=LS.get("skin-prods",{}),opn=LS.get("skin-open",{});
+  for(const id of new Set([...Object.keys(pst),...Object.keys(opn)])){const patch={};if(pst[id])patch.status=pst[id];if(opn[id])patch.opened=opn[id];await sb.from("products").update(patch).eq("id",id)}
+  for(const item of LS.get("skin-wish",[]))await sb.from("wishlist").insert({item});
+  for(const p of["eu","ele"]){const v=LS.get("skin-start-"+p,null);if(v)await sb.from("settings").upsert({key:"start-"+p,value:v},{onConflict:"key",ignoreDuplicates:true})}
+  try{const db=await new Promise((ok,no)=>{const r=indexedDB.open("skincare",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+    const all=await new Promise((ok,no)=>{const q=db.transaction("photos").objectStore("photos").getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)});
+    for(const p of all)await uploadPhoto(p.blob,p.prof,p.date);
+    if(all.length)await new Promise(ok=>{const t=db.transaction("photos","readwrite");t.objectStore("photos").clear();t.oncomplete=ok;t.onerror=ok});
+  }catch(e){}
+  LS.set("skin-migrated",true);
+}
+async function sync(){
+  if(!sb){status("Não consegui carregar o banco. Recarregue a página.");return}
+  try{await fetchAll();load();status("Tudo salvo e compartilhado.")}catch(e){status("Sem conexão agora. Mostrando o que estava salvo.")}
+}
+async function start(){
+  load();
+  if(!sb){status("Não consegui carregar o banco. Recarregue a página.");return}
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){$("login").hidden=false;$("pw").focus();return}
+  status("Sincronizando…");
+  try{await migrateLocal()}catch(e){}
+  await sync();
+}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("pwBtn").disabled=true;$("loginErr").textContent="";
+  const{error}=await sb.auth.signInWithPassword({email:EMAIL,password:$("pw").value.trim()});
+  $("pwBtn").disabled=false;
+  if(error){$("loginErr").textContent=/invalid/i.test(error.message)?"Senha incorreta.":"Não consegui entrar. Confira a internet.";return}
+  $("login").hidden=true;$("pw").value="";start();
+});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("login").hidden){const k=key(new Date());if(k!==today){today=k;sel=k}sync()}});
+start();
 }
 </script>
 </body>
