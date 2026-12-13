@@ -194,6 +194,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
       <li><b>Nunca na mesma noite:</b> adapaleno + qualquer ácido (Mix-01, tônico AL-7, SkinCeuticals).</li>
       <li><b>Um retinoide só:</b> adapaleno. Vitacid e Celimax ficam guardados.</li>
       <li><b>Protetor todo dia</b>, mesmo em casa: adapaleno e ácidos deixam a pele mais sensível ao sol.</li>
+      <li><b>Ultra Tune:</b> só terça e quinta. No domingo não, porque a pele ainda está sensível do ácido de sábado.</li>
       <li><b>Ardeu ou descascou?</b> Troque a próxima noite de ativo por recuperação com Cicaplast e use o Zella dia sim, dia não.</li>
       <li><b>Primeiras 4 a 8 semanas:</b> é comum a acne piorar um pouco antes de melhorar com o adapaleno.</li>
     </ul>
@@ -224,7 +225,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
       <li><b>Protetor todo dia é o tratamento principal das manchas.</b> Testa, orelhas, pescoço e nuca também. Sem ele, nenhum produto clareia.</li>
       <li><b>Começo do retinal:</b> nas 2 primeiras semanas, só segunda e sexta (a quarta vira noite de creme sozinha no app). Depois, segunda, quarta e sexta.</li>
       <li><b>Nunca na mesma noite:</b> retinal + pore pad.</li>
-      <li><b>Ultra Tune:</b> só nas noites de creme e fora do nariz. Se o rosto ficar vermelho por mais de uma hora depois, pare e fale com o dermatologista.</li>
+      <li><b>Ultra Tune:</b> terça e quinta (e quarta nas 2 primeiras semanas), fora do nariz. No domingo não, porque vem logo depois do pore pad. Se o rosto ficar vermelho por mais de uma hora depois, pare e fale com o dermatologista.</li>
       <li><b>Barbear:</b> de preferência de manhã. Não passe o retinal logo depois de barbear.</li>
       <li><b>Nariz ficou mais vermelho ou ardendo?</b> Pare o pore pad, faça só noites de creme com Cicaplast por alguns dias.</li>
     </ul>
@@ -343,7 +344,7 @@ const P={
   gen:["Lancôme Génifique Ultimate","1 conta-gotas, pressionando com as mãos."],
   olay:["Olay Collagen Peptide Sérum","2 a 3 gotas para firmeza."],
   cream:["Um creme: Absolue Longevity ou Medicube Triple Collagen","Escolha um por noite. Pele ressecada? Use o Cicaplast."],
-  tune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça azul (oleosidade e poros), quinta laranja (marcas), domingo roxo (absorção). Depois que o sérum secar, nível 1, 5 minutos, de dentro para fora. Evite espinhas inflamadas e não use se a pele estiver ardendo."],
+  tune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça azul (oleosidade e poros), quinta laranja (marcas). No domingo não use: a pele ainda está sensível do ácido de sábado. Depois que o sérum secar, nível 1, 5 minutos, de dentro para fora. Evite espinhas inflamadas e não use se a pele estiver ardendo."],
   cica:["La Roche-Posay Cicaplast Baume B5+","Camada fina para acalmar e recuperar a barreira depois do ácido."]
 };
 Object.assign(P,{
@@ -354,7 +355,7 @@ Object.assign(P,{
   hCera:["CeraVe PM Loção Hidratante","Por cima do retinal, para não ressecar."],
   hCream:["Dr. C.Tuna Rich Moisturizer (usar primeiro)","Hidrata e ajuda na firmeza. Passou do prazo: se a cor, o cheiro e a textura estiverem normais, use até acabar; se mudou, jogue fora. Depois volta o Medicube Triple Collagen."],
   al7:["Tônico Principia AL-7","No algodão, só no nariz e na testa, onde os poros são maiores. Sem enxaguar."],
-  hTune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça vermelha (firmeza e rugas), quinta laranja (manchas), domingo verde (volume). Pele limpa e seca, nível 1, 5 minutos, na testa, bochechas e mandíbula. Evite o nariz: o calor pode piorar a vermelhidão."],
+  hTune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça vermelha (firmeza e rugas), quinta laranja (manchas). No domingo não use: a pele ainda está sensível do pore pad de sábado. Pele limpa e seca, nível 1, 5 minutos, na testa, bochechas e mandíbula. Evite o nariz: o calor pode piorar a vermelhidão."],
   pad:["Medicube Zero Pore Pad","Passe o lado liso no rosto todo e o lado texturizado só no nariz, sem força. Sem enxaguar. Passou do prazo: se os discos estiverem secos, jogue fora."]
 });
 const PR={
@@ -398,8 +399,8 @@ const status=t=>{$("sync").textContent=t};
 async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(okMsg)status(okMsg);return r}catch(e){status("Sem conexão agora. Tente de novo quando a internet voltar.");throw e}}
 
 /* ---------- rotina ---------- */
-const LED={eu:{2:["azul","Azul cuida da oleosidade e dos poros","#3b82f6"],4:["laranja","Laranja ajuda a clarear as marquinhas","#f59e0b"],0:["roxa","Roxa ajuda o sérum a penetrar; é a sessão mais leve, depois da noite do ácido","#a855f7"]},
-  ele:{2:["vermelha","Vermelha trabalha firmeza e rugas","#ef4444"],4:["laranja","Laranja ajuda a clarear as manchas","#f59e0b"],0:["verde","Verde trabalha volume","#22c55e"],3:["vermelha","Vermelha trabalha firmeza e rugas (quarta de creme, nas 2 primeiras semanas)","#ef4444"]}};
+const LED={eu:{2:["azul","Azul cuida da oleosidade e dos poros","#3b82f6"],4:["laranja","Laranja ajuda a clarear as marquinhas","#f59e0b"]},
+  ele:{2:["vermelha","Vermelha trabalha firmeza e rugas","#ef4444"],4:["laranja","Laranja ajuda a clarear as manchas","#f59e0b"],3:["vermelha","Vermelha trabalha firmeza e rugas (quarta de creme, nas 2 primeiras semanas)","#ef4444"]}};
 const stepHtml=k=>{const[p,h]=P[k];return `<li><b>${p}</b><small>${h}</small></li>`};
 // marido: nas 2 primeiras semanas o retinal é só segunda e sexta
 function nightOf(dow,dateKey){
@@ -411,7 +412,7 @@ function renderWeek(){
   $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[nightOf(i,today)].color}"></i></button>`).join("");
   const n=N[nightOf(nightDay,today)];
   $("nightName").textContent=WDL[nightDay][0].toUpperCase()+WDL[nightDay].slice(1)+": "+n.name;
-  $("pmSteps").innerHTML=n.steps.map(k=>{
+  $("pmSteps").innerHTML=n.steps.filter(k=>!(nightDay===0&&(k==="tune"||k==="hTune"))).map(k=>{
     const t=(LED[prof]||{})[nightDay];
     if((k==="tune"||k==="hTune")&&t){const[p,h]=P[k];return `<li><b>${p.replace(" (opcional)","")} · luz <span class="led" style="background:${t[2]}"></span>${t[0]}</b><small>${t[1]}. ${h.replace(/^Luz pelo app AGE-R:[^.]*\. /,"")} Troque a cor pelo app AGE-R.</small></li>`}
     return stepHtml(k)}).join("");
