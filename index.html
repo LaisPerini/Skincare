@@ -94,6 +94,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .steps b{display:block}
 .steps small{color:var(--mute);font-size:14px;display:block;margin-top:2px}
 .steps li.opt::before{content:"+"}
+.led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--rose);margin-bottom:2px}
 </style>
 <section>
@@ -397,6 +398,8 @@ const status=t=>{$("sync").textContent=t};
 async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(okMsg)status(okMsg);return r}catch(e){status("Sem conexão agora. Tente de novo quando a internet voltar.");throw e}}
 
 /* ---------- rotina ---------- */
+const LED={eu:{2:["azul","Azul cuida da oleosidade e dos poros","#3b82f6"],4:["laranja","Laranja ajuda a clarear as marquinhas","#f59e0b"],0:["roxa","Roxa ajuda o sérum a penetrar; é a sessão mais leve, depois da noite do ácido","#a855f7"]},
+  ele:{2:["vermelha","Vermelha trabalha firmeza e rugas","#ef4444"],4:["laranja","Laranja ajuda a clarear as manchas","#f59e0b"],0:["verde","Verde trabalha volume","#22c55e"]}};
 const stepHtml=k=>{const[p,h]=P[k];return `<li><b>${p}</b><small>${h}</small></li>`};
 // marido: nas 2 primeiras semanas o retinal é só segunda e sexta
 function nightOf(dow,dateKey){
@@ -408,7 +411,10 @@ function renderWeek(){
   $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[nightOf(i,today)].color}"></i></button>`).join("");
   const n=N[nightOf(nightDay,today)];
   $("nightName").textContent=WDL[nightDay][0].toUpperCase()+WDL[nightDay].slice(1)+": "+n.name;
-  $("pmSteps").innerHTML=n.steps.map(stepHtml).join("");
+  $("pmSteps").innerHTML=n.steps.map(k=>{
+    const t=(LED[prof]||{})[nightDay];
+    if((k==="tune"||k==="hTune")&&t){const[p,h]=P[k];return `<li><b>${p.replace(" (opcional)","")} · luz <span class="led" style="background:${t[2]}"></span>${t[0]}</b><small>${t[1]}. ${h.replace(/^Luz pelo app AGE-R:[^.]*\. /,"")} Troque a cor pelo app AGE-R.</small></li>`}
+    return stepHtml(k)}).join("");
 }
 $("week").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nightDay=+b.dataset.d;renderWeek()});
 function streak(){
