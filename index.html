@@ -272,7 +272,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 </style>
 <section id="prodView" hidden>
   <h1>Meus produtos</h1>
-  <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. Anote a validade impressa no frasco; a data de abertura é opcional. Se não lembra quando abriu, confira cor, cheiro e textura: mudou, é hora de trocar.</p>
+  <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. Anote quando abriu cada um, se quiser. Se não lembra, confira cor, cheiro e textura: mudou, é hora de trocar.</p>
   <div class="pSum"><div><b id="cHave">0</b>tenho</div><div><b id="cLow">0</b>acabando</div><div><b id="cOut">0</b>acabaram</div></div>
   <div id="prodList"></div>
   <div class="cat">
@@ -281,7 +281,6 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
       <label>Nome<input class="fld" id="addName" required placeholder="Ex.: Sérum de niacinamida"></label>
       <label>Tipo<select class="fld" id="addCat"></select></label>
       <label>Quem usa<input class="fld" id="addWho" placeholder="Eu, Marido ou Os dois"></label>
-      <label>Validade (no frasco)<input class="fld" type="date" id="addExp"></label>
       <label>Aberto em (opcional)<input class="fld" type="date" id="addOpen"></label>
       <button class="btn">Adicionar produto</button>
     </form>
@@ -500,8 +499,7 @@ function renderProd(){
   const groups=cats().map(c=>[c,S.products.filter(p=>p.cat===c).sort((a,b)=>a.sort-b.sort||(a.created_at<b.created_at?-1:1))]).filter(g=>g[1].length);
   $("prodList").innerHTML=groups.length?groups.map(([c,items])=>`<div class="cat"><h2>${esc(c)}</h2><ul class="pl">${items.map(p=>{
     const v=p.status||"",age=p.opened?monthsSince(p.opened):null,old=age!==null&&age>=(PAO[p.id]||12);
-    let exp="";if(p.expires){const dd=Math.floor((parse(p.expires)-parse(today))/864e5);exp=dd<0?`<span class="bad">Vencido</span>`:dd<=60?`<span class="bad">Vence em ${dd} dias</span>`:""}
-    return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.who)}${age!==null&&!old?" · aberto há "+(age<1?"menos de 1 mês":age+(age===1?" mês":" meses")):""}</small>${old?`<span class="old">Aberto há ${age} meses · confira cor e cheiro</span>`:""}${exp}</div>${p.cat==="Aparelhos"?"":`<div class="ctl"><label class="dl">Validade<input type="date" class="fld ex" data-id="${esc(p.id)}" value="${esc(p.expires||"")}"></label><label class="dl">Aberto em<input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}"></label></div>`}<div class="ctl"><button class="st ${esc(v)}" data-id="${esc(p.id)}" style="flex:1">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):'<p class="note">Carregando produtos…</p>';
+    return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.who)}${age!==null&&!old?" · aberto há "+(age<1?"menos de 1 mês":age+(age===1?" mês":" meses")):""}</small>${old?`<span class="old">Aberto há ${age} meses · confira cor e cheiro</span>`:""}</div>${p.cat==="Aparelhos"?"":`<div class="ctl"><label class="dl">Aberto em<input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}"></label></div>`}<div class="ctl"><button class="st ${esc(v)}" data-id="${esc(p.id)}" style="flex:1">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):'<p class="note">Carregando produtos…</p>';
   const all=S.products.map(p=>p.status||"");
   $("cHave").textContent=all.filter(v=>v==="").length;$("cLow").textContent=all.filter(v=>v==="low").length;$("cOut").textContent=all.filter(v=>v==="out").length;
   $("addCat").innerHTML=CAT_ORDER.map(c=>`<option>${esc(c)}</option>`).join("");
@@ -516,7 +514,7 @@ $("prodList").addEventListener("click",e=>{
 $("prodList").addEventListener("change",e=>{const t=e.target.closest(".od");if(t)upd(t.dataset.id,{opened:t.value||null});const x=e.target.closest(".ex");if(x)upd(x.dataset.id,{expires:x.value||null})});
 $("addForm").addEventListener("submit",e=>{
   e.preventDefault();const name=$("addName").value.trim();if(!name)return;
-  const p={id:"c"+Date.now(),name,cat:$("addCat").value,who:$("addWho").value.trim(),status:"",opened:$("addOpen").value||null,expires:$("addExp").value||null,custom:true,sort:999,created_at:new Date().toISOString()};
+  const p={id:"c"+Date.now(),name,cat:$("addCat").value,who:$("addWho").value.trim(),status:"",opened:$("addOpen").value||null,custom:true,sort:999,created_at:new Date().toISOString()};
   S.products.push(p);saveCache();$("addForm").reset();renderProd();
   if(sb)run(sb.from("products").insert(p),"Produto adicionado.").catch(()=>{});
 });
