@@ -273,10 +273,8 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 .wish input{flex:1}
 .btn{border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--rose);color:#fff;font-weight:700}
 .rm{border:0;border-radius:14px;min-height:44px;background:none;color:var(--mute);min-width:44px;padding:0}
-.filt{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px}
-.filt .fl{flex:none;align-self:center;font-size:13px;color:var(--mute);min-width:64px}
-.filt button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600}
-.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.filt label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .addf{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px}
 .addf label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 </style>
@@ -284,8 +282,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
   <h1>Meus produtos</h1>
   <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. Confira no rótulo o número do potinho aberto (6M, 12M) e corrija em "Dura (meses)". Anote quando abriu cada um, se quiser. Se não lembra, confira cor, cheiro e textura: mudou, é hora de trocar.</p>
   <div class="pSum"><div><b id="cHave">0</b>tenho</div><div><b id="cLow">0</b>acabando</div><div><b id="cOut">0</b>acabaram</div></div>
-  <div class="filt" id="fPrazo" role="group" aria-label="Filtrar por prazo"></div>
-  <div class="filt" id="fQuem" role="group" aria-label="Filtrar por quem usa"></div>
+  <div class="filt"><label>Prazo<select class="fld" id="fPrazo"></select></label><label>Quem usa<select class="fld" id="fQuem"></select></label></div>
   <div id="prodList"></div>
   <div class="cat">
     <h2>Adicionar produto</h2>
@@ -510,9 +507,9 @@ $("phGrid").addEventListener("click",async e=>{
 /* ---------- produtos ---------- */
 function monthsSince(d){const a=parse(d),b=new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m)}
 const cats=()=>{const c=[...CAT_ORDER];S.products.forEach(p=>{if(!c.includes(p.cat))c.push(p.cat)});return c};
-const FP=[["all","Todos"],["red","Vencidos"],["yel","Vencem em até 60 dias"],["ok","Longe de vencer"],["nd","Sem data"]];
-const FQ=[["all","Todos"],["eu","Eu"],["ele","Marido"],["out","Fila e reserva"]];
-let F=LS.get("skin-filter",{prazo:"all",quem:"all"});
+const FP=[["all","Todos"],["red","Vencidos"],["yel","Vencem em até 60 dias"],["ok","Longe de vencer"],["nd","Sem data de abertura"]];
+const FQ=[["all","Todos"],["eu","Eu"],["ele","Marido"],["dois","Os dois"]];
+let F=LS.get("skin-filter",{prazo:"all",quem:"all"});if(!FQ.some(q=>q[0]===F.quem))F.quem="all";
 function daysLeft(p){if(!p.opened)return null;const e=parse(p.opened);e.setMonth(e.getMonth()+(p.pao||PAO[p.id]||12));return Math.floor((e-parse(today))/864e5)}
 function passF(p){
   const d=daysLeft(p),w=(p.who||"").toLowerCase(),dois=w.includes("os dois");
@@ -520,17 +517,18 @@ function passF(p){
   if(F.prazo==="yel"&&!(d!==null&&d>=0&&d<=60))return false;
   if(F.prazo==="ok"&&!(d!==null&&d>60))return false;
   if(F.prazo==="nd"&&!(d===null&&p.cat!=="Aparelhos"))return false;
-  if(F.quem==="eu"&&!(dois||/^eu\b/.test(w)))return false;
-  if(F.quem==="ele"&&!(dois||w.startsWith("marido")))return false;
-  if(F.quem==="out"&&(dois||/^eu\b/.test(w)||w.startsWith("marido")))return false;
+  const ele=w.startsWith("marido");
+  if(F.quem==="eu"&&(dois||ele))return false;
+  if(F.quem==="ele"&&!ele)return false;
+  if(F.quem==="dois"&&!dois)return false;
   return true;
 }
 function renderProd(){
   const urgent=S.products.filter(p=>p.opened&&p.cat!=="Aparelhos"&&(p.status||"")!=="out").map(p=>{const e=parse(p.opened);e.setMonth(e.getMonth()+(p.pao||PAO[p.id]||12));return[p,Math.floor((e-parse(today))/864e5)]}).filter(([,d])=>d<=30).sort((a,b)=>a[1]-b[1]);
   const urgHtml=urgent.length?`<div class="cat"><h2>Usar primeiro</h2><ul class="pl">${urgent.map(([p,d])=>`<li class="row"><div class="nm"><b>${esc(p.name)}</b><span class="ol ${d<0?"red":"yel"}">${d<0?"Passou do prazo há "+(-d)+(d===-1?" dia":" dias"):"Vence em "+d+(d===1?" dia":" dias")}</span></div></li>`).join("")}</ul></div>`:"";
   const groups=cats().map(c=>[c,S.products.filter(p=>p.cat===c&&passF(p)).sort((a,b)=>a.sort-b.sort||(a.created_at<b.created_at?-1:1))]).filter(g=>g[1].length);
-  $("fPrazo").innerHTML='<span class="fl">Prazo</span>'+FP.map(([k,t])=>`<button data-k="${k}" aria-pressed="${F.prazo===k}">${t}</button>`).join("");
-  $("fQuem").innerHTML='<span class="fl">Quem usa</span>'+FQ.map(([k,t])=>`<button data-k="${k}" aria-pressed="${F.quem===k}">${t}</button>`).join("");
+  $("fPrazo").innerHTML=FP.map(([k,t])=>`<option value="${k}" ${F.prazo===k?"selected":""}>${t}</option>`).join("");
+  $("fQuem").innerHTML=FQ.map(([k,t])=>`<option value="${k}" ${F.quem===k?"selected":""}>${t}</option>`).join("");
   const filtering=F.prazo!=="all"||F.quem!=="all";
   $("prodList").innerHTML=(filtering?"":urgHtml)+(groups.length?groups.map(([c,items])=>`<div class="cat"><h2>${esc(c)}</h2><ul class="pl">${items.map(p=>{
     const v=p.status||"",age=p.opened?monthsSince(p.opened):null,lim=p.pao||PAO[p.id]||12;
@@ -545,7 +543,7 @@ function renderProd(){
   $("wishList").innerHTML=S.wish.length?S.wish.map(w=>`<li class="row"><div class="nm"><b>${esc(w.item)}</b></div><button class="rm wdel" data-id="${esc(w.id)}" aria-label="Remover">✕</button></li>`).join(""):'<li><div class="nm"><small>Nada ainda. Anote aqui o que quiser comprar quando os atuais acabarem.</small></div></li>';
 }
 const upd=(id,patch)=>{const p=S.products.find(x=>x.id===id);if(!p)return;Object.assign(p,patch);saveCache();renderProd();if(sb)run(sb.from("products").update(patch).eq("id",id),"Salvo.").catch(()=>{})};
-for(const[id,k]of[["fPrazo","prazo"],["fQuem","quem"]])$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F[k]=b.dataset.k;LS.set("skin-filter",F);renderProd()});
+for(const[id,k]of[["fPrazo","prazo"],["fQuem","quem"]])$(id).addEventListener("change",e=>{F[k]=e.target.value;LS.set("skin-filter",F);renderProd()});
 $("prodList").addEventListener("click",e=>{
   const s=e.target.closest(".st");if(s){const p=S.products.find(x=>x.id===s.dataset.id);upd(s.dataset.id,{status:NEXT[p.status||""]});return}
   const d=e.target.closest(".pdel");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="Apagar?";return}
