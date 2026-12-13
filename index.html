@@ -201,9 +201,8 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
     <b>Fora da rotina por enquanto</b>
     <ul class="note" style="margin:8px 0 0;padding-left:20px">
       <li><b>Vitacid (tretinoína) e Celimax Retinal:</b> retinoides, como o adapaleno. Só um por vez; tretinoína é remédio, use só com receita.</li>
-      <li><b>Fila do domingo:</b> agora o SkinCeuticals, que vence em janeiro. Depois volta o Principia Mix-01, e por último o tônico AL-7. O Medicube Zero Pore Pad está com o marido.</li>
-      <li><b>Para alternar quando quiser:</b> Génifique Yeux (olhos, qualquer noite), Medicube PDRN e Olay Collagen Peptide, no lugar do Génifique nas noites de recuperação.</li>
-      <li><b>Olay Vitamin C + Peptide 24:</b> pode entrar de manhã no lugar do Zella depois que a acne acalmar.</li>
+      <li><b>Fila da noite do ácido (sábado):</b> agora o SkinCeuticals, que vence em janeiro. Depois volta o Principia Mix-01, e por último o tônico AL-7. O Medicube Zero Pore Pad está com o marido.</li>
+      <li><b>Para alternar quando quiser:</b> Génifique Yeux (olhos, qualquer noite) e Medicube PDRN, que combina com o Ultra Tune, nas noites de recuperação.</li>
       <li><b>Esfoliante Neutrogena:</b> os grânulos irritam pele em uso de retinoide. O Mix-01 já faz esse papel com mais suavidade.</li>
     </ul>
   </div>
@@ -222,7 +221,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
     <b>Regras</b>
     <ul>
       <li><b>Protetor todo dia é o tratamento principal das manchas.</b> Testa, orelhas, pescoço e nuca também. Sem ele, nenhum produto clareia.</li>
-      <li><b>Começo do retinal:</b> nas 2 primeiras semanas, só segunda e sexta. Depois, as 3 noites.</li>
+      <li><b>Começo do retinal:</b> nas 2 primeiras semanas, só segunda e sexta (a quarta vira noite de creme sozinha no app). Depois, segunda, quarta e sexta.</li>
       <li><b>Nunca na mesma noite:</b> retinal + pore pad.</li>
       <li><b>Ultra Tune:</b> só nas noites de creme e fora do nariz. Se o rosto ficar vermelho por mais de uma hora depois, pare e fale com o dermatologista.</li>
       <li><b>Barbear:</b> de preferência de manhã. Não passe o retinal logo depois de barbear.</li>
@@ -358,12 +357,12 @@ Object.assign(P,{
   pad:["Medicube Zero Pore Pad","Passe o lado liso no rosto todo e o lado texturizado só no nariz, sem força. Sem enxaguar. Passou do prazo: se os discos estiverem secos, jogue fora."]
 });
 const PR={
-  eu:{title:"Minha rotina de skincare",store:"skin-checkins",AM:["radAm","zella","cosrx","spf"],PLAN:["exf","ada","rec","ada","rec","ada","rec"],N:{
+  eu:{title:"Minha rotina de skincare",store:"skin-checkins",AM:["radAm","zella","cosrx","spf"],PLAN:["rec","ada","rec","ada","rec","ada","exf"],N:{
   ada:{name:"Noite do adapaleno",color:"var(--rose)",steps:["rad","dry","ada","cera"]},
   rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["rad","olayC","tune","cream"]},
   exf:{name:"Noite do SkinCeuticals",color:"#c99a3d",steps:["rad","skc","cica"]}
   }},
-  ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hSpf"],PLAN:["ton","ret","rec","ret","rec","ret","rec"],N:{
+  ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hSpf"],PLAN:["rec","ret","rec","ret","rec","ret","ton"],N:{
     ret:{name:"Noite do retinal",color:"var(--rose)",steps:["hClean","ret","hCera"]},
     rec:{name:"Noite de creme",color:"var(--sage)",steps:["hClean","hTune","hCream"]},
     ton:{name:"Noite do pore pad",color:"#c99a3d",steps:["hClean","pad","hCream"]}
@@ -399,9 +398,15 @@ async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(o
 
 /* ---------- rotina ---------- */
 const stepHtml=k=>{const[p,h]=P[k];return `<li><b>${p}</b><small>${h}</small></li>`};
+// marido: nas 2 primeiras semanas o retinal é só segunda e sexta
+function nightOf(dow,dateKey){
+  const k=PLAN[dow];
+  if(prof==="ele"&&k==="ret"&&dow===3){const w=Math.floor((parse(dateKey)-parse(startOf()))/864e5/7)+1;if(w<=2)return"rec"}
+  return k;
+}
 function renderWeek(){
-  $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[PLAN[i]].color}"></i></button>`).join("");
-  const n=N[PLAN[nightDay]];
+  $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[nightOf(i,today)].color}"></i></button>`).join("");
+  const n=N[nightOf(nightDay,today)];
   $("nightName").textContent=WDL[nightDay][0].toUpperCase()+WDL[nightDay].slice(1)+": "+n.name;
   $("pmSteps").innerHTML=n.steps.map(stepHtml).join("");
 }
@@ -415,7 +420,7 @@ function streak(){
 function renderTop(){
   const d=parse(sel),v=data[sel]||{},isToday=sel===today;
   $("dayLabel").textContent=(isToday?"Hoje, ":"Editando ")+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-  const n=N[PLAN[d.getDay()]];
+  const n=N[nightOf(d.getDay(),sel)];
   $("tonight").innerHTML=`<span>${isToday?"Hoje à noite":"Noite desse dia"}</span><b>${n.name}</b>`;
   for(const[id,f]of[["ckAm","am"],["ckPm","pm"]]){const b=$(id);b.setAttribute("aria-pressed",!!v[f]);b.querySelector("strong").textContent=v[f]?"Feito ✓":"Marcar feito"}
   $("backToday").hidden=isToday;
