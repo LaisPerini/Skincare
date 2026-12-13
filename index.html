@@ -144,7 +144,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
   <div class="skin rules" style="margin-top:14px">
     <b>Regras</b>
     <ul>
-      <li><b>Nunca na mesma noite:</b> adapaleno + qualquer ácido (tônico AL-7, SkinCeuticals, Mix-01).</li>
+      <li><b>Nunca na mesma noite:</b> adapaleno + qualquer ácido (Mix-01, tônico AL-7, SkinCeuticals).</li>
       <li><b>Um retinoide só:</b> adapaleno. Vitacid e Celimax ficam guardados.</li>
       <li><b>Protetor todo dia</b>, mesmo em casa: adapaleno e ácidos deixam a pele mais sensível ao sol.</li>
       <li><b>Ardeu ou descascou?</b> Troque a próxima noite de ativo por recuperação com Cicaplast e use o Zella dia sim, dia não.</li>
@@ -155,9 +155,9 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
     <b>Fora da rotina por enquanto</b>
     <ul class="note" style="margin:8px 0 0;padding-left:20px">
       <li><b>Vitacid (tretinoína) e Celimax Retinal:</b> retinoides, como o adapaleno. Só um por vez; tretinoína é remédio, use só com receita.</li>
-      <li><b>SkinCeuticals Blemish + Age e Principia Mix-01:</b> séruns ácidos que repetem o papel do Zella e do AL-7. Somados ao adapaleno, irritam.</li>
+      <li><b>Próximos na fila do domingo:</b> quando o Mix-01 acabar, entra o tônico Principia AL-7; depois o SkinCeuticals Blemish + Age. Um de cada vez, sempre no lugar do anterior.</li>
       <li><b>Olay Vitamin C + Peptide 24:</b> pode entrar de manhã no lugar do Zella depois que a acne acalmar.</li>
-      <li><b>Esfoliante Neutrogena:</b> os grânulos irritam pele em uso de retinoide. O tônico AL-7 faz esse papel com mais suavidade.</li>
+      <li><b>Esfoliante Neutrogena:</b> os grânulos irritam pele em uso de retinoide. O Mix-01 já faz esse papel com mais suavidade.</li>
     </ul>
   </div>
 </section>
@@ -178,7 +178,7 @@ const P={
   dry:["Espere o rosto secar","5 a 10 minutos. Pele úmida absorve mais adapaleno e irrita."],
   ada:["Adapaleno 1 mg/g","Uma ervilha para o rosto todo, longe dos cantos do nariz, olhos e boca. Nesses cantos, passe antes um pouco de Cicaplast."],
   cera:["CeraVe PM Loção Hidratante","Reforça a barreira depois do adapaleno."],
-  al7:["Tônico Principia AL-7","No algodão, uma passada só, sem enxaguar. Pule se a pele estiver ardendo ou descascando."],
+  mix:["Principia Mix-01","3 a 4 gotas no rosto seco, longe dos olhos. Pule se a pele estiver ardendo ou descascando."],
   pdrn:["Medicube PDRN Booster Gel","Uma camada para acalmar e hidratar."],
   gen:["Lancôme Génifique Ultimate","1 conta-gotas, pressionando com as mãos."],
   olay:["Olay Collagen Peptide Sérum","2 a 3 gotas para firmeza."],
@@ -189,7 +189,7 @@ const AM=["radAm","zella","eye","cosrx","spf"];
 const N={
   ada:{name:"Noite do adapaleno",color:"var(--rose)",steps:["bi","mic","rad","dry","ada","cera","eye"]},
   rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["bi","mic","rad","pdrn","gen","olay","cream","eye"]},
-  exf:{name:"Noite do tônico ácido",color:"#c99a3d",steps:["bi","mic","rad","al7","gen","cica","eye"]}
+  exf:{name:"Noite do Principia Mix-01",color:"#c99a3d",steps:["bi","mic","rad","mix","gen","cica","eye"]}
 };
 const PLAN=["exf","ada","rec","ada","rec","ada","rec"];
 const WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
