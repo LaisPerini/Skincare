@@ -88,6 +88,10 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 </div>
 
 <style>
+.period{border:2px solid var(--line);border-radius:26px;padding:16px 12px 6px;margin:28px -6px 0;background:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.025))}
+.period .ph{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.period.am .ph svg{color:light-dark(#c27c0e,#ffc857)}
+.period.pm .ph svg{color:light-dark(#5b4bb7,#b8a9ff)}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:14px 16px 14px 58px;margin-bottom:10px;position:relative}
 .steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--blush);color:var(--num);font-weight:700;display:grid;place-items:center}
@@ -97,8 +101,8 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--rose);margin-bottom:2px}
 </style>
-<section>
-  <h2>Manhã</h2>
+<section class="period am">
+  <h2 class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Manhã</h2>
   <ol class="steps" id="amSteps"></ol>
 </section>
 
@@ -111,8 +115,8 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .nightName{font-size:20px;font-weight:700;margin:0 0 10px}
 </style>
-<section>
-  <h2>Noite</h2>
+<section class="period pm">
+  <h2 class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Noite</h2>
   <div class="week" id="week"></div>
   <div class="legend" id="legend"></div>
   <p class="nightName" id="nightName"></p>
