@@ -533,8 +533,24 @@ $("grid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
 $("prevM").addEventListener("click",()=>{viewM--;if(viewM<0){viewM=11;viewY--}renderCal()});
 $("nextM").addEventListener("click",()=>{viewM++;if(viewM>11){viewM=0;viewY++}renderCal()});
 $("backToday").addEventListener("click",()=>{sel=today;viewY=now.getFullYear();viewM=now.getMonth();render()});
+// cada amostra é usada uma vez: marcar "feito" hoje gasta 1 unidade das amostras daquele horário (desmarcar devolve)
+function useSamples(f,done){
+  const uk="skin-used-"+prof+"-"+sel+"-"+f;
+  if(done){
+    const d=parse(sel),night=nightOf(d.getDay(),sel);
+    const keys=f==="am"?AM:N[night].steps;
+    const ids=[...new Set(keys.map(k=>sampleFor(k,f==="am",night)).filter(Boolean).map(s=>s[0].id))];
+    ids.forEach(id=>{const p=S.products.find(x=>x.id===id);const q=Math.max(0,(p.qty??1)-1);upd(id,q?{qty:q}:{qty:0,status:"out"})});
+    LS.set(uk,ids);
+  }else{
+    LS.get(uk,[]).forEach(id=>{const p=S.products.find(x=>x.id===id);if(p)upd(id,{qty:(p.qty||0)+1,status:""})});
+    LS.set(uk,[]);
+  }
+  $("amSteps").innerHTML=AM.map(k=>stepHtml(k,true)).join("");renderWeek();
+}
 function toggle(f){
   const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;S.ck[prof]=data;saveCache();render();
+  if(sel===today)useSamples(f,v[f]);
   if(sb)run(sb.from("checkins").upsert({prof,day:sel,am:!!v.am,pm:!!v.pm,updated_at:new Date().toISOString()}),"Salvo.").catch(()=>{});
 }
 $("ckAm").addEventListener("click",()=>toggle("am"));
