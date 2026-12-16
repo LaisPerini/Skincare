@@ -388,7 +388,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 const SB_URL="https://retzklmmeqghnogrfhsy.supabase.co",SB_KEY="sb_publishable_6iekVGwM7Ob-jUPFhPq75w_6uRQe9gc",EMAIL="casa@skincare.app";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshSession:true}}):null;
-const CAT_ORDER=["Limpeza","Tônicos e ácidos","Tratamento","Séruns","Hidratantes e olhos","Aparelhos","Protetor solar","Outros"];
+const CAT_ORDER=["Limpeza","Tônicos e ácidos","Tratamento","Séruns","Hidratantes e olhos","Aparelhos","Protetor solar","Amostras","Outros"];
 // meses após aberto: bula (Zella 90 dias, adapaleno Medley 9 meses), fabricante (Cicaplast, Génifique, CeraVe 12M) ou estimativa para ativos instáveis
 const PAO={zella:3,ada:9,vitc:6,ret:6,mix:6,al7:6,pad:6,yeux:6};
 const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:""};
