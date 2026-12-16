@@ -100,6 +100,8 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .steps b{display:block}
 .steps small{color:var(--mute);font-size:14px;display:block;margin-top:2px}
 .steps li.opt::before{content:"+"}
+.gone{display:block;margin-top:4px;font-style:normal;color:#e0b84f}
+.steps li.out b{color:#f87171}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#c99a3d;color:#1a1208;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--rose);margin-bottom:2px}
@@ -438,8 +440,48 @@ const sampleFor=(k,isAm,night)=>{
   }
   return null;
 };
+// produto que acabou ("Acabou" em Produtos) sai da rotina e entra o próximo da lista
+const av=id=>{const p=S.products.find(x=>x.id===id);return !p||(p.status||"")!=="out"};
+const nm=id=>{const p=S.products.find(x=>x.id===id);return p?p.name:id};
+const CREAM_H="Camada fina no rosto todo. Pele ressecada? Use o Cicaplast.";
+const CH={
+  eu:{
+    radAm:[{id:"rad"},{t:"Só água",h:"De manhã, enxágue o rosto com água morna."}],
+    zella:[{id:"zella"}],eye:[{id:"yeux"}],olayC:[{id:"olay"}],ada:[{id:"ada"}],dry:[{id:"ada"}],
+    rad:[{id:"rad"},{id:"mic",t:"Limpeza",h:"Bi-Facil nos olhos se tiver maquiagem, água micelar no algodão e depois enxágue com água morna."}],
+    cosrx:[{id:"cosrx"},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Camada fina antes do protetor."}],
+    spf:[{ids:["spf","ucov","umb"],h:"Dois dedos de produto para rosto e pescoço. Reaplique se for sair."}],
+    cera:[{id:"cera"},{id:"cica",t:"La Roche-Posay Cicaplast Baume B5+",h:"Camada fina por cima do adapaleno."},{id:"medi",t:"Medicube Triple Collagen Cream",h:"Camada fina por cima do adapaleno."}],
+    skc:[{id:"skc"},{id:"mix",t:"Principia Mix-01",h:"3 a 4 gotas no rosto seco, longe dos olhos. Pule se a pele estiver ardendo ou descascando."}],
+    cica:[{id:"cica"},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Para acalmar a pele depois do ácido."}],
+    gen:[{id:"gen"},{id:"pdrn",t:"Medicube PDRN Booster Gel",h:"Uma camada para acalmar e hidratar."}],
+    cream:[{ids:["abs","medi"],h:CREAM_H},{id:"cica",t:"La Roche-Posay Cicaplast Baume B5+",h:"Camada fina no rosto todo."},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Camada fina no rosto todo."}]
+  },
+  ele:{
+    hClean:[{id:"rad"}],vitc:[{id:"vitc"}],ret:[{id:"ret"}],
+    hSpf:[{id:"spf"},{id:"ucov",t:"La Roche-Posay Anthelios Ultra Cover",h:"Rosto, testa, orelhas e pescoço."}],
+    hCera:[{id:"cera"},{id:"medi",t:"Medicube Triple Collagen Cream",h:"Por cima do retinal, para não ressecar."}],
+    hCream:[{id:"tuna"},{id:"medi",t:"Medicube Triple Collagen Cream",h:"Camada fina no rosto e no pescoço."},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Camada fina no rosto e no pescoço."}],
+    pad:[{id:"pad"},{id:"al7",t:"Tônico Principia AL-7",h:"No algodão, só no nariz e na testa. Sem enxaguar."}]
+  }
+};
+// passos que não podem simplesmente sumir: avisam para repor
+const ESS=new Set(["spf","hSpf","rad","hClean","ada","zella","ret"]);
+const clean=t=>t.replace(/ \(usar primeiro\)| \(opcional\)/,"");
 const stepHtml=(k,isAm,night)=>{const[p,h]=P[k];const s=sampleFor(k,isAm,night);
-  if(s){const n=s[0].name.replace(/\s*\([^)]*\)\s*$/,"");return `<li class="amo"><b><span class="tag">Amostra</span>${esc(n)}</b><small>${s[1].h} Quando acabar, marque "Acabou" em Produtos e volta: ${p.replace(/ \(usar primeiro\)| \(opcional\)/,"")}.</small></li>`}
+  if(s){const n=s[0].name.replace(/\s*\([^)]*\)\s*$/,"");return `<li class="amo"><b><span class="tag">Amostra</span>${esc(n)}</b><small>${s[1].h} Quando acabar, marque "Acabou" em Produtos e volta: ${clean(p)}.</small></li>`}
+  const ch=(CH[prof]||{})[k];
+  if(ch){
+    const first=ch[0],firstIds=first.ids||(first.id?[first.id]:[]);
+    if(firstIds.every(av))return `<li><b>${p}</b><small>${h}</small></li>`;
+    const gone=firstIds.filter(id=>!av(id)).map(nm).join(" e ");
+    for(let i=0;i<ch.length;i++){const e=ch[i];
+      if(e.ids){const ok=e.ids.filter(av);if(!ok.length)continue;return `<li><b>${esc(ok.map(nm).join(" ou "))}</b><small>${e.h} <em class="gone">${esc(gone)} acabou.</em></small></li>`}
+      if(i===0)continue;
+      if(!e.id||av(e.id))return `<li><b>${esc(e.t)}</b><small>${e.h} <em class="gone">Entrou no lugar de ${esc(gone)}, que acabou.</em></small></li>`}
+    if(ESS.has(k))return `<li class="out"><b>${esc(clean(p))} acabou</b><small>Reponha logo: coloque em "Quero comprar depois" na aba Produtos.</small></li>`;
+    return "";
+  }
   return `<li><b>${p}</b><small>${h}</small></li>`};
 // marido: nas 2 primeiras semanas o retinal é só segunda e sexta
 function nightOf(dow,dateKey){
