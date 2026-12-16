@@ -529,21 +529,27 @@ const cats=()=>{const c=[...CAT_ORDER];S.products.forEach(p=>{if(!c.includes(p.c
 const FP=[["all","Todos"],["red","Vencidos"],["yel","Vencem em até 60 dias"],["ok","Longe de vencer"],["nd","Sem data de abertura"]];
 const FQ=[["all","Todos"],["eu","Eu"],["ele","Marido"],["dois","Os dois"]];
 let F=LS.get("skin-filter",{prazo:"all",quem:"all"});if(!FQ.some(q=>q[0]===F.quem))F.quem="all";
-function daysLeft(p){if(!p.opened)return null;const e=parse(p.opened);e.setMonth(e.getMonth()+(p.pao||PAO[p.id]||12));return Math.floor((e-parse(today))/864e5)}
+function daysLeft(p){if(p.cat==="Amostras")return p.expires?Math.floor((parse(p.expires)-parse(today))/864e5):null;if(!p.opened)return null;const e=parse(p.opened);e.setMonth(e.getMonth()+(p.pao||PAO[p.id]||12));return Math.floor((e-parse(today))/864e5)}
 function passF(p){
   const d=daysLeft(p),w=(p.who||"").toLowerCase(),dois=w.includes("os dois");
   if(F.prazo==="red"&&!(d!==null&&d<0))return false;
   if(F.prazo==="yel"&&!(d!==null&&d>=0&&d<=60))return false;
   if(F.prazo==="ok"&&!(d!==null&&d>60))return false;
-  if(F.prazo==="nd"&&!(d===null&&!NODATE.includes(p.cat)))return false;
+  if(F.prazo==="nd"&&!(d===null&&p.cat!=="Aparelhos"))return false;
   const ele=w.startsWith("marido");
   if(F.quem==="eu"&&(dois||ele))return false;
   if(F.quem==="ele"&&!ele)return false;
   if(F.quem==="dois"&&!dois)return false;
   return true;
 }
+function sampleLine(p){
+  if(!p.expires)return p.qty!=null?`<span class="ol"><b>${p.qty}</b> ${p.qty===1?"unidade":"unidades"}</span>`:"";
+  const d=Math.floor((parse(p.expires)-parse(today))/864e5),q=p.qty!=null?` · <b>${p.qty}</b> ${p.qty===1?"unidade":"unidades"}`:"";
+  const cls=d<0?"red":d<=60?"yel":"";
+  return `<span class="ol ${cls}">${d<0?"Vencida desde ":"Vence em "}<b>${parse(p.expires).toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"})}</b>${q}</span>`;
+}
 function renderProd(){
-  const urgent=S.products.filter(p=>p.opened&&!NODATE.includes(p.cat)&&(p.status||"")!=="out").map(p=>{const e=parse(p.opened);e.setMonth(e.getMonth()+(p.pao||PAO[p.id]||12));return[p,Math.floor((e-parse(today))/864e5)]}).filter(([,d])=>d<=30).sort((a,b)=>a[1]-b[1]);
+  const urgent=S.products.filter(p=>(p.status||"")!=="out"&&p.cat!=="Aparelhos").map(p=>[p,daysLeft(p)]).filter(([,d])=>d!==null).filter(([,d])=>d<=30).sort((a,b)=>a[1]-b[1]);
   const urgHtml=urgent.length?`<div class="cat"><h2>Usar primeiro</h2><ul class="pl">${urgent.map(([p,d])=>`<li class="row"><div class="nm"><b>${esc(p.name)}</b><span class="ol ${d<0?"red":"yel"}">${d<0?"Passou do prazo há "+(-d)+(d===-1?" dia":" dias"):"Vence em "+d+(d===1?" dia":" dias")}</span></div></li>`).join("")}</ul></div>`:"";
   const groups=cats().map(c=>[c,S.products.filter(p=>p.cat===c&&passF(p)).sort((a,b)=>a.sort-b.sort||(a.created_at<b.created_at?-1:1))]).filter(g=>g[1].length);
   $("fPrazo").innerHTML=FP.map(([k,t])=>`<option value="${k}" ${F.prazo===k?"selected":""}>${t}</option>`).join("");
@@ -555,7 +561,7 @@ function renderProd(){
     const ageTxt=age===null?"":(age<1?"menos de 1 mês":age+(age===1?" mês":" meses"));
     const st2=left===null?"":left<0?"red":left<=30?"yel":"";
     const openLine=age===null?"":`<span class="ol ${st2}">Aberto há <b>${ageTxt}</b>${st2==="red"?" · passou do prazo, confira cor e cheiro":st2==="yel"?` · vence em ${left} ${left===1?"dia":"dias"}`:""}</span>`;
-    return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.who)}${!NODATE.includes(p.cat)?` · dura <b class="w">${lim} meses</b> depois de aberto`:""}</small>${!NODATE.includes(p.cat)?openLine:""}</div>${NODATE.includes(p.cat)?"":`<div class="ctl dates"><label class="dl">Aberto em<input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}"></label><label class="dl">Dura (meses)<input type="number" inputmode="numeric" min="1" max="60" class="fld pao" data-id="${esc(p.id)}" value="${esc(lim)}"></label></div>`}<div class="ctl"><button class="st ${esc(v)}" data-id="${esc(p.id)}" style="flex:1">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):(S.products.length?'<p class="note" style="margin-top:20px">Nenhum produto com esse filtro.</p>':'<p class="note">Carregando produtos…</p>'));
+    return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.who)}${!NODATE.includes(p.cat)?` · dura <b class="w">${lim} meses</b> depois de aberto`:""}</small>${!NODATE.includes(p.cat)?openLine:""}${p.cat==="Amostras"?sampleLine(p):""}</div>${p.cat==="Amostras"?`<div class="ctl dates"><label class="dl">Validade<input type="date" class="fld ex" data-id="${esc(p.id)}" value="${esc(p.expires||"")}"></label><label class="dl">Quantidade<input type="number" inputmode="numeric" min="0" max="99" class="fld qty" data-id="${esc(p.id)}" value="${esc(p.qty??"")}"></label></div>`:""}${NODATE.includes(p.cat)?"":`<div class="ctl dates"><label class="dl">Aberto em<input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}"></label><label class="dl">Dura (meses)<input type="number" inputmode="numeric" min="1" max="60" class="fld pao" data-id="${esc(p.id)}" value="${esc(lim)}"></label></div>`}<div class="ctl"><button class="st ${esc(v)}" data-id="${esc(p.id)}" style="flex:1">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):(S.products.length?'<p class="note" style="margin-top:20px">Nenhum produto com esse filtro.</p>':'<p class="note">Carregando produtos…</p>'));
   const all=S.products.map(p=>p.status||"");
   $("cHave").textContent=all.filter(v=>v==="").length;$("cLow").textContent=all.filter(v=>v==="low").length;$("cOut").textContent=all.filter(v=>v==="out").length;
   $("addCat").innerHTML=CAT_ORDER.map(c=>`<option>${esc(c)}</option>`).join("");
@@ -568,7 +574,8 @@ $("prodList").addEventListener("click",e=>{
   const d=e.target.closest(".pdel");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="Apagar?";return}
     S.products=S.products.filter(x=>x.id!==d.dataset.id);saveCache();renderProd();if(sb)run(sb.from("products").delete().eq("id",d.dataset.id),"Apagado.").catch(()=>{})}
 });
-$("prodList").addEventListener("change",e=>{const t=e.target.closest(".od");if(t)upd(t.dataset.id,{opened:t.value||null});const m=e.target.closest(".pao");if(m){const n=parseInt(m.value,10);upd(m.dataset.id,{pao:n>0?n:null})}});
+$("prodList").addEventListener("change",e=>{const t=e.target.closest(".od");if(t)upd(t.dataset.id,{opened:t.value||null});const x=e.target.closest(".ex");if(x)upd(x.dataset.id,{expires:x.value||null});const q=e.target.closest(".qty");if(q){const n=parseInt(q.value,10);upd(q.dataset.id,{qty:isNaN(n)?null:n})}
+  const m=e.target.closest(".pao");if(m){const n=parseInt(m.value,10);upd(m.dataset.id,{pao:n>0?n:null})}});
 $("addForm").addEventListener("submit",e=>{
   e.preventDefault();const name=$("addName").value.trim();if(!name)return;
   const p={id:"c"+Date.now(),name,cat:$("addCat").value,who:$("addWho").value.trim(),status:"",opened:$("addOpen").value||null,pao:parseInt($("addPao").value,10)||null,custom:true,sort:999,created_at:new Date().toISOString()};
