@@ -102,6 +102,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .steps li.opt::before{content:"+"}
 .gone{display:block;margin-top:4px;font-style:normal;color:#e0b84f}
 .steps li.out b{color:#f87171}
+.goneList summary{cursor:pointer;list-style:none}.goneList summary::-webkit-details-marker{display:none}.goneList summary h2::after{content:" ▾";font-size:.8em;opacity:.6}.goneList[open] summary h2::after{content:" ▴"}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#c99a3d;color:#1a1208;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--rose);margin-bottom:2px}
@@ -639,10 +640,11 @@ function sampleLine(p){
   const cls=d<0?"red":d<=60?"yel":"";
   return `<span class="ol ${cls}">${d<0?"Vencida desde ":"Vence em "}<b>${parse(p.expires).toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"})}</b>${q}</span>`;
 }
+const byName=(a,b)=>a.name.localeCompare(b.name,"pt",{sensitivity:"base",numeric:true});
 function renderProd(){
   const urgent=S.products.filter(p=>(p.status||"")!=="out"&&p.cat!=="Aparelhos").map(p=>[p,daysLeft(p)]).filter(([,d])=>d!==null).filter(([,d])=>d<=30).sort((a,b)=>a[1]-b[1]);
   const urgHtml=urgent.length?`<div class="cat"><h2>Usar primeiro</h2><ul class="pl">${urgent.map(([p,d])=>`<li class="row"><div class="nm"><b>${esc(p.name)}</b><span class="ol ${d<0?"red":"yel"}">${d<0?"Passou do prazo há "+(-d)+(d===-1?" dia":" dias"):"Vence em "+d+(d===1?" dia":" dias")}</span></div></li>`).join("")}</ul></div>`:"";
-  const groups=cats().map(c=>[c,S.products.filter(p=>p.cat===c&&passF(p)).sort((a,b)=>a.sort-b.sort||(a.created_at<b.created_at?-1:1))]).filter(g=>g[1].length);
+  const groups=cats().map(c=>[c,S.products.filter(p=>p.cat===c&&passF(p)&&(p.status||"")!=="out").sort(byName)]).filter(g=>g[1].length);
   $("fPrazo").innerHTML=FP.map(([k,t])=>`<option value="${k}" ${F.prazo===k?"selected":""}>${t}</option>`).join("");
   $("fQuem").innerHTML=FQ.map(([k,t])=>`<option value="${k}" ${F.quem===k?"selected":""}>${t}</option>`).join("");
   const filtering=F.prazo!=="all"||F.quem!=="all";
@@ -653,6 +655,8 @@ function renderProd(){
     const st2=left===null?"":left<0?"red":left<=30?"yel":"";
     const openLine=age===null?"":`<span class="ol ${st2}">Aberto há <b>${ageTxt}</b>${st2==="red"?" · passou do prazo, confira cor e cheiro":st2==="yel"?` · vence em ${left} ${left===1?"dia":"dias"}`:""}</span>`;
     return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.who)}${!NODATE.includes(p.cat)?` · dura <b class="w">${lim} meses</b> depois de aberto`:""}</small>${!NODATE.includes(p.cat)?openLine:""}${p.cat==="Amostras"?sampleLine(p):""}</div>${p.cat==="Amostras"?`<div class="ctl dates"><label class="dl">Validade<input type="date" class="fld ex" data-id="${esc(p.id)}" value="${esc(p.expires||"")}"></label><label class="dl">Quantidade<input type="number" inputmode="numeric" min="0" max="99" class="fld qty" data-id="${esc(p.id)}" value="${esc(p.qty??"")}"></label></div>`:""}${NODATE.includes(p.cat)?"":`<div class="ctl dates"><label class="dl">Aberto em<input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}"></label><label class="dl">Dura (meses)<input type="number" inputmode="numeric" min="1" max="60" class="fld pao" data-id="${esc(p.id)}" value="${esc(lim)}"></label></div>`}<div class="ctl"><button class="st ${esc(v)}" data-id="${esc(p.id)}" style="flex:1">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):(S.products.length?'<p class="note" style="margin-top:20px">Nenhum produto com esse filtro.</p>':'<p class="note">Carregando produtos…</p>'));
+  const gone=S.products.filter(p=>(p.status||"")==="out").sort(byName);
+  if(gone.length)$("prodList").insertAdjacentHTML("beforeend",`<details class="cat goneList"${LS.get("skin-gone-open",false)?" open":""}><summary><h2>Acabaram (${gone.length})</h2></summary><p class="note">Saíram da rotina. Se comprar de novo, toque em "Tenho de novo".</p><ul class="pl">${gone.map(p=>`<li class="out"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.cat)}</small></div><div class="ctl"><button class="st again" data-id="${esc(p.id)}" style="flex:1">Tenho de novo</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`).join("")}</ul></details>`);
   const all=S.products.map(p=>p.status||"");
   $("cHave").textContent=all.filter(v=>v==="").length;$("cLow").textContent=all.filter(v=>v==="low").length;$("cOut").textContent=all.filter(v=>v==="out").length;
   $("addCat").innerHTML=CAT_ORDER.map(c=>`<option>${esc(c)}</option>`).join("");
@@ -660,8 +664,9 @@ function renderProd(){
 }
 const upd=(id,patch)=>{const p=S.products.find(x=>x.id===id);if(!p)return;Object.assign(p,patch);saveCache();renderProd();if(sb)run(sb.from("products").update(patch).eq("id",id),"Salvo.").catch(()=>{})};
 for(const[id,k]of[["fPrazo","prazo"],["fQuem","quem"]])$(id).addEventListener("change",e=>{F[k]=e.target.value;LS.set("skin-filter",F);renderProd()});
+$("prodList").addEventListener("toggle",e=>{if(e.target.classList.contains("goneList"))LS.set("skin-gone-open",e.target.open)},true);
 $("prodList").addEventListener("click",e=>{
-  const s=e.target.closest(".st");if(s){const p=S.products.find(x=>x.id===s.dataset.id);upd(s.dataset.id,{status:NEXT[p.status||""]});return}
+  const s=e.target.closest(".st");if(s){const p=S.products.find(x=>x.id===s.dataset.id);const nx=s.classList.contains("again")?"":NEXT[p.status||""];upd(s.dataset.id,nx===""&&p.cat==="Amostras"&&!p.qty?{status:"",qty:1}:{status:nx});return}
   const d=e.target.closest(".pdel");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="Apagar?";return}
     S.products=S.products.filter(x=>x.id!==d.dataset.id);saveCache();renderProd();if(sb)run(sb.from("products").delete().eq("id",d.dataset.id),"Apagado.").catch(()=>{})}
 });
