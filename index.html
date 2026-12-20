@@ -619,7 +619,7 @@ $("phGrid").addEventListener("click",async e=>{
 function monthsSince(d){const a=parse(d),b=new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m)}
 const cats=()=>{const c=[...CAT_ORDER];S.products.forEach(p=>{if(!c.includes(p.cat))c.push(p.cat)});return c};
 const FP=[["all","Todos"],["red","Vencidos"],["yel","Vencem em até 60 dias"],["ok","Longe de vencer"],["nd","Sem data de abertura"]];
-const FQ=[["all","Todos"],["eu","Eu"],["ele","Marido"],["dois","Os dois"]];
+const FQ=[["all","Todos"],["eu","Eu"],["ele","Marido"],["dois","Os dois"],["fora","Fora da rotina"]];
 let F=LS.get("skin-filter",{prazo:"all",quem:"all"});if(!FQ.some(q=>q[0]===F.quem))F.quem="all";
 function daysLeft(p){if(p.cat==="Amostras")return p.expires?Math.floor((parse(p.expires)-parse(today))/864e5):null;if(!p.opened)return null;const e=parse(p.opened);e.setMonth(e.getMonth()+(p.pao||PAO[p.id]||12));return Math.floor((e-parse(today))/864e5)}
 function passF(p){
@@ -629,6 +629,9 @@ function passF(p){
   if(F.prazo==="ok"&&!(d!==null&&d>60))return false;
   if(F.prazo==="nd"&&!(d===null&&p.cat!=="Aparelhos"))return false;
   const ele=w.startsWith("marido");
+  const fora=/^(fora|fila|para alternar)/.test(w);
+  if(F.quem==="fora")return fora;
+  if(fora&&F.quem!=="all")return false;
   if(F.quem==="eu"&&(dois||ele))return false;
   if(F.quem==="ele"&&!ele)return false;
   if(F.quem==="dois"&&!dois)return false;
