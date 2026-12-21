@@ -102,6 +102,10 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .steps li.opt::before{content:"+"}
 .gone{display:block;margin-top:4px;font-style:normal;color:#e0b84f}
 .steps li.out b{color:#f87171}
+.steps li .ib{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--mute);background:none;color:var(--mute);font:italic 700 15px Georgia,serif;display:grid;place-items:center;padding:0}
+.steps li:has(.ib){padding-right:48px}
+.steps li .ib[aria-expanded="true"]{background:var(--blush);color:var(--num);border-color:transparent}
+.steps li .inf{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--ink,#eee)}
 .goneList summary{cursor:pointer;list-style:none}.goneList summary::-webkit-details-marker{display:none}.goneList summary h2::after{content:" ▾";font-size:.8em;opacity:.6}.goneList[open] summary h2::after{content:" ▴"}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#c99a3d;color:#1a1208;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
@@ -413,6 +417,37 @@ async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(o
 /* ---------- rotina ---------- */
 const LED={eu:{2:["azul","Azul cuida da oleosidade e dos poros","#3b82f6"],4:["laranja","Laranja ajuda a clarear as marquinhas","#f59e0b"]},
   ele:{2:["vermelha","Vermelha trabalha firmeza e rugas","#ef4444"],4:["laranja","Laranja ajuda a clarear as manchas","#f59e0b"],3:["vermelha","Vermelha trabalha firmeza e rugas (quarta de creme, nas 2 primeiras semanas)","#ef4444"]}};
+// "i" de cada etapa: para que serve e por que está nessa ordem
+const INFO={
+  radAm:"Tira a oleosidade e os restos de produto da noite, para os ativos tocarem a pele limpa. Se a pele não estiver oleosa, só água basta e evita ressecar.",
+  zella:"O ácido azelaico trata a acne inflamada, a vermelhidão e as marcas que as espinhas deixam. Vem logo depois da limpeza porque ativo funciona melhor direto na pele; o resto fica por cima dele.",
+  eye:"A pele dos olhos é mais fina e quase não tem óleo, então resseca e marca mais. O creme de olhos entra antes do hidratante para o produto do rosto não ir parar ali.",
+  cosrx:"O hidratante repõe água e a segura na pele, reforçando a barreira. Vem depois dos ativos para não diluí-los e antes do protetor, que precisa ser a última camada.",
+  spf:"O protetor forma um filme por cima de tudo, por isso é sempre a última etapa da manhã. Com ácido azelaico e adapaleno a pele fica mais sensível ao sol, e sem protetor as manchas voltam.",
+  make:"A maquiagem vai por cima do protetor já seco. Se entrar antes, as camadas se misturam e craquelam.",
+  rad:"Tira protetor, maquiagem, oleosidade e poluição do dia. Sem essa limpeza, os produtos da noite não entram e o resíduo acumulado entope os poros.",
+  dry:"Pele úmida absorve mais adapaleno, e aqui absorver mais significa irritar mais, não tratar mais. Por isso se espera secar.",
+  ada:"O adapaleno é um retinoide: acelera a renovação da pele, desentope os poros e evita espinhas novas. Vai sozinho na pele limpa e seca, para agir sem nada no caminho.",
+  cera:"O adapaleno deixa a barreira da pele mais sensível. As ceramidas do CeraVe reforçam essa barreira. Vem por cima para não diluir o adapaleno.",
+  skc:"Ácido salicílico e glicólico: esfoliam a superfície e entram no óleo do poro para limpar por dentro. Nessa noite não tem adapaleno porque os dois juntos irritam.",
+  mix:"Ácidos que esfoliam e limpam os poros. Nessa noite não tem adapaleno porque os dois juntos irritam.",
+  cica:"Pantenol e centella acalmam e reparam a pele depois do ácido. É o mais grosso, então fecha a rotina.",
+  gen:"Sérum tem textura aguada e moléculas pequenas, por isso entra primeiro. Hidrata e fortalece a pele na noite de descanso dos ativos.",
+  pdrn:"Sérum calmante e hidratante. Entra primeiro porque é o mais leve.",
+  olayC:"Segundo sérum, com peptídeos que ajudam na firmeza. É mais denso que o primeiro, então vem depois: sempre do mais leve para o mais pesado.",
+  tune:"O aparelho usa radiofrequência e luz LED para estimular firmeza e tratar a pele. Vem depois dos séruns, que ajudam ele a deslizar, e antes do creme, que fecha tudo. Fica fora das noites de ácido e adapaleno para não irritar.",
+  cream:"O creme é a tampa: é mais grosso, fica por cima e segura a água e os séruns dentro da pele a noite toda.",
+  hClean:"Tira oleosidade, suor e protetor. De manhã, depois de barbear, a pele já está sensível, então só água basta.",
+  vitc:"A vitamina C é antioxidante: protege do sol e da poluição durante o dia e ajuda a clarear manchas. Por isso de manhã, antes do protetor; juntos eles protegem mais.",
+  hSpf:"Última etapa da manhã. As manchas escurecem com qualquer sol, então sem protetor o tratamento não segura.",
+  ret:"O retinal é um retinoide: estimula colágeno (rugas) e renova a pele (poros e manchas). Vai sozinho na pele limpa e seca.",
+  hCera:"O retinal resseca. O hidratante por cima repara a barreira sem diluir o tratamento.",
+  hCream:"Nas noites sem retinal a pele descansa. O creme sela a hidratação e ajuda a recuperar.",
+  pad:"Algodão com ácido que limpa os poros do nariz e da testa. Entra no lugar do retinal nessa noite para não somar irritação.",
+  al7:"Tônico com ácido que limpa os poros do nariz e da testa. Entra no lugar do retinal nessa noite para não somar irritação.",
+  hTune:"O aparelho usa radiofrequência e luz LED para estimular colágeno e firmeza. Fica fora da noite do retinal para não irritar."
+};
+const withInfo=(k,html)=>!html||!INFO[k]?html:html.replace(/<\/li>$/,`<button class="ib" aria-label="Para que serve">i</button><div class="inf" hidden>${INFO[k]}</div></li>`);
 // amostras: entram no lugar do passo enquanto houver (status diferente de "Acabou" e quantidade > 0)
 const SWAP={
   eu:{
@@ -497,8 +532,8 @@ function renderWeek(){
   $("nightName").textContent=WDL[nightDay][0].toUpperCase()+WDL[nightDay].slice(1)+": "+n.name;
   $("pmSteps").innerHTML=n.steps.filter(k=>!(nightDay===0&&(k==="tune"||k==="hTune"))).map(k=>{
     const t=(LED[prof]||{})[nightDay];
-    if((k==="tune"||k==="hTune")&&t){const[p,h]=P[k];return `<li><b>${p.replace(" (opcional)","")} · luz <span class="led" style="background:${t[2]}"></span>${t[0]}</b><small>${t[1]}. ${h.replace(/^Luz pelo app AGE-R:[^.]*\. /,"")} Troque a cor pelo app AGE-R.</small></li>`}
-    return stepHtml(k,false,nightOf(nightDay,today))}).join("");
+    if((k==="tune"||k==="hTune")&&t){const[p,h]=P[k];return withInfo(k,`<li><b>${p.replace(" (opcional)","")} · luz <span class="led" style="background:${t[2]}"></span>${t[0]}</b><small>${t[1]}. ${h.replace(/^Luz pelo app AGE-R:[^.]*\. /,"")} Troque a cor pelo app AGE-R.</small></li>`)}
+    return withInfo(k,stepHtml(k,false,nightOf(nightDay,today)))}).join("");
 }
 $("week").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;nightDay=+b.dataset.d;renderWeek()});
 function streak(){
@@ -548,7 +583,7 @@ function useSamples(f,done){
     LS.get(uk,[]).forEach(id=>{const p=S.products.find(x=>x.id===id);if(p)upd(id,{qty:(p.qty||0)+1,status:""})});
     LS.set(uk,[]);
   }
-  $("amSteps").innerHTML=AM.map(k=>stepHtml(k,true)).join("");renderWeek();
+  $("amSteps").innerHTML=AM.map(k=>withInfo(k,stepHtml(k,true))).join("");renderWeek();
 }
 function toggle(f){
   const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;S.ck[prof]=data;saveCache();render();
@@ -667,6 +702,7 @@ function renderProd(){
 }
 const upd=(id,patch)=>{const p=S.products.find(x=>x.id===id);if(!p)return;Object.assign(p,patch);saveCache();renderProd();if(sb)run(sb.from("products").update(patch).eq("id",id),"Salvo.").catch(()=>{})};
 for(const[id,k]of[["fPrazo","prazo"],["fQuem","quem"]])$(id).addEventListener("change",e=>{F[k]=e.target.value;LS.set("skin-filter",F);renderProd()});
+document.addEventListener("click",e=>{const b=e.target.closest(".steps .ib");if(!b)return;const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute("aria-expanded",!d.hidden)});
 $("prodList").addEventListener("toggle",e=>{if(e.target.classList.contains("goneList"))LS.set("skin-gone-open",e.target.open)},true);
 $("prodList").addEventListener("click",e=>{
   const s=e.target.closest(".st");if(s){const p=S.products.find(x=>x.id===s.dataset.id);const nx=s.classList.contains("again")?"":NEXT[p.status||""];upd(s.dataset.id,nx===""&&p.cat==="Amostras"&&!p.qty?{status:"",qty:1}:{status:nx});return}
@@ -698,7 +734,7 @@ function load(){
   const p=PR[prof];AM=p.AM;N=p.N;PLAN=p.PLAN;data=S.ck[prof]||(S.ck[prof]={});
   $("title").textContent=p.title;document.title=p.title;
   for(const d of document.querySelectorAll("section [data-p]"))d.hidden=d.dataset.p!==prof;
-  $("amSteps").innerHTML=AM.map(k=>stepHtml(k,true)).join("");
+  $("amSteps").innerHTML=AM.map(k=>withInfo(k,stepHtml(k,true))).join("");
   $("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
   renderProg();renderPhotos();renderWeek();render();
 }
