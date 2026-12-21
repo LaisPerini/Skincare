@@ -52,10 +52,10 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 </style>
 <style>
 .tabs{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px;margin:0 -4px 14px}
-.tabs button{flex:1;border:0;background:none;border-radius:999px;min-height:44px;font-weight:700;color:var(--mute)}
+.tabs button{flex:1;min-width:0;padding:0 4px;font-size:15px;border:0;background:none;border-radius:999px;min-height:44px;font-weight:700;color:var(--mute)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
-<div class="tabs" id="tabs"><button data-p="eu" aria-pressed="true">Eu</button><button data-p="ele" aria-pressed="false">Marido</button><button data-p="prod" aria-pressed="false">Produtos</button></div>
+<div class="tabs" id="tabs"><button data-p="eu" aria-pressed="true">Eu</button><button data-p="ele" aria-pressed="false">Marido</button><button data-p="hair" aria-pressed="false">Cabelo</button><button data-p="prod" aria-pressed="false">Produtos</button></div>
 <div id="routine">
 <div class="hero">
   <h1 id="title">Minha rotina de skincare</h1>
@@ -299,6 +299,39 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 .addf{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px}
 .addf label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 </style>
+<style>
+.hcard{background:var(--card);border-radius:20px;padding:16px;margin:0 0 14px}
+.hnext{background:var(--rose);color:#fff;border-radius:24px;padding:18px;margin:0 0 14px}
+.hnext small{display:block;opacity:.85;font-size:14px}.hnext b{display:block;font-size:24px;margin:2px 0 4px}
+.hnext p{margin:0 0 12px;font-size:14px;line-height:1.4;opacity:.92}
+.hnext button{width:100%;min-height:52px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;border-radius:16px;font-size:17px;font-weight:700}
+.hnext button[aria-pressed=true]{background:#fff;color:var(--rose)}
+.hcyc{display:flex;gap:6px;margin:0 0 14px}.hcyc span{flex:1;text-align:center;font-size:12px;padding:8px 2px;border-radius:12px;background:var(--card);color:var(--mute)}
+.hcyc span.cur{outline:2px solid var(--ink);color:var(--ink);font-weight:700}
+.hwash{margin:0 0 14px}.hwash summary{list-style:none;cursor:pointer;background:var(--card);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.hwash summary::-webkit-details-marker{display:none}.hwash summary i{width:12px;height:12px;border-radius:50%;flex:none}
+.hwash summary em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute);font-weight:400}
+.hwash[open] summary{border-radius:18px 18px 0 0}.hwash .why{background:var(--card);margin:0;padding:0 16px 12px;font-size:14px;color:var(--mute);line-height:1.45}
+.hwash ol{margin-top:8px}
+.hrules li{margin:0 0 8px;line-height:1.45}
+.steps li.opt b::after{content:" · opcional";font-weight:400;color:var(--mute);font-size:13px}
+</style>
+<section id="hairView" hidden>
+  <h1>Rotina de cabelo</h1>
+  <p class="note" style="margin:0 0 14px">Cabelo com luzes, em recuperação, com aplique de fita. Lave 2 a 3 vezes por semana. Cada lavagem segue um ciclo: reconstrução, hidratação e nutrição.</p>
+  <div class="hnext" id="hNext"></div>
+  <div class="hcyc" id="hCyc"></div>
+  <div id="hWashes"></div>
+  <div class="hcard"><h2 style="margin:0 0 8px">Nos dias sem lavar</h2><ol class="steps" id="hDaily"></ol></div>
+  <div class="hcard hrules"><h2 style="margin:0 0 8px">Cuidados com o aplique</h2><ul style="padding-left:18px;margin:0">
+    <li>Nada de máscara, óleo ou leave-in a menos de 3 dedos da fita: óleo e creme soltam a cola.</li>
+    <li>Shampoo só no couro cabeludo, com a ponta dos dedos, sem esfregar a fita.</li>
+    <li>Seque a raiz e as fitas logo depois de lavar. Nunca durma com o cabelo molhado.</li>
+    <li>Escove segurando a raiz, com escova de cerdas em loop.</li>
+    <li>Calor alto e chapinha muito quente perto da fita também soltam a cola. Use o secador em temperatura média.</li>
+    <li>Faça a manutenção do aplique no prazo que a sua cabeleireira indicar, normalmente de 6 a 8 semanas.</li>
+  </ul></div>
+</section>
 <section id="prodView" hidden>
   <h1>Meus produtos</h1>
   <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. Confira no rótulo o número do potinho aberto (6M, 12M) e corrija em "Dura (meses)". Anote quando abriu cada um, se quiser. Se não lembra, confira cor, cheiro e textura: mudou, é hora de trocar.</p>
@@ -427,7 +460,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const SB_URL="https://retzklmmeqghnogrfhsy.supabase.co",SB_KEY="sb_publishable_6iekVGwM7Ob-jUPFhPq75w_6uRQe9gc",EMAIL="casa@skincare.app";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshSession:true}}):null;
 const NODATE=["Aparelhos","Amostras"];
-const CAT_ORDER=["Limpeza","Tônicos e ácidos","Tratamento","Séruns","Hidratantes e olhos","Aparelhos","Protetor solar","Amostras","Outros"];
+const CAT_ORDER=["Limpeza","Tônicos e ácidos","Tratamento","Séruns","Hidratantes e olhos","Aparelhos","Protetor solar","Amostras","Cabelo: lavar","Cabelo: máscaras","Cabelo: finalizar","Cabelo: óleos","Outros"];
 // meses após aberto: bula (Zella 90 dias, adapaleno Medley 9 meses), fabricante (Cicaplast, Génifique, CeraVe 12M) ou estimativa para ativos instáveis
 const PAO={zella:3,ada:9,vitc:6,ret:6,mix:6,al7:6,pad:6,yeux:6};
 const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:""};
@@ -438,7 +471,7 @@ const saveCache=()=>LS.set("skin-cache",S);
 let data={};
 const now=new Date();
 let today=key(now),sel=today,viewY=now.getFullYear(),viewM=now.getMonth(),nightDay=now.getDay();
-const tab=LS.get("skin-tab-v2",null);if(tab==="ele"||tab==="prod")prof=tab;
+const tab=LS.get("skin-tab-v2",null);if(["ele","prod","hair"].includes(tab))prof=tab;
 
 const status=t=>{$("sync").textContent=t};
 async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(okMsg)status(okMsg);return r}catch(e){status("Sem conexão agora. Tente de novo quando a internet voltar.");throw e}}
@@ -756,11 +789,59 @@ $("wishForm").addEventListener("submit",e=>{
 });
 $("wishList").addEventListener("click",e=>{const b=e.target.closest(".wdel");if(!b)return;S.wish=S.wish.filter(w=>w.id!==b.dataset.id);saveCache();renderProd();if(sb)run(sb.from("wishlist").delete().eq("id",b.dataset.id)).catch(()=>{})});
 
+/* ---------- cabelo ---------- */
+const MASK_H="Tire o excesso de água. Do meio às pontas, a 3 dedos das fitas. Deixe agir de 10 a 15 minutos e enxágue bem.";
+const HS={
+  umect:{ids:["c_oil_coco","c_oil_jojoba"],opt:1,h:"De 30 minutos a 1 hora antes de lavar, espalhe do meio às pontas, nunca perto das fitas. Nesse dia, lave com shampoo duas vezes."},
+  sh:{ids:["c_sh_ess","c_sh_div"],ess:1,h:"Só no couro cabeludo: massageie com a ponta dos dedos entre as fitas, sem esfregar o comprimento. A espuma que escorre limpa o resto."},
+  shN:{ids:["c_sh_div","c_sh_ess"],ess:1,h:"Só no couro cabeludo: massageie com a ponta dos dedos entre as fitas, sem esfregar o comprimento. A espuma que escorre limpa o resto."},
+  mR:{ids:["c_mk_fiber","c_mk_prot"],h:MASK_H},
+  bep:{ids:["c_bepantol"],h:"Misture 1 tampinha na máscara antes de passar. Ajuda a segurar a água no fio."},
+  mH:{ids:["c_mk_fino","c_mk_glow"],h:MASK_H},
+  mN:{ids:["c_mk_divine","c_mk_glow"],h:MASK_H},
+  cond:{ids:["c_cond_ess"],h:"De 1 a 2 minutos só nas pontas, para fechar e desembaraçar. Enxágue com água morna para fria."},
+  dry:{t:"Seque as fitas primeiro",h:"Aperte o cabelo com toalha de microfibra, sem esfregar. Logo em seguida, seque a raiz e as fitas com o secador morno. Fita úmida por muito tempo descola."},
+  leave:{ids:["c_bond","c_revival"],h:"Com o cabelo úmido, do meio às pontas, longe das fitas. O Bond Angel é feito para cabelo com luzes."},
+  antiq:{ids:["c_antiq"],h:"Borrife no comprimento antes de pentear e de usar o secador."},
+  mousse:{ids:["c_mousse"],opt:1,h:"Para volume: uma bola pequena no comprimento antes de secar, nunca nas fitas."},
+  blow:{t:"Secar e pentear",h:"Escova de cerdas em loop, das pontas para a raiz, segurando a raiz. Secador em temperatura média, com o bico virado para baixo."},
+  oil:{ids:["c_oil_bb","c_oil_fino","c_oil_ess","c_oil_truss","c_oil_ogx"],h:"1 a 2 gotas nas mãos, só nas pontas, com o cabelo seco. Use um óleo até acabar e passe para o próximo."},
+  brush:{t:"Escovar 2 vezes ao dia",h:"Segure a raiz com a outra mão para não puxar as fitas, e desembarace também entre elas."},
+  sleep:{ids:["c_sleep"],h:"À noite, 1 bombada só nas pontas, se estiverem secas."},
+  night:{t:"Dormir com o cabelo protegido",h:"Trança frouxa ou rabo baixo, de preferência em fronha ou touca de cetim. Evita embaraçar e puxar as fitas."}
+};
+const HW=[
+  {k:"R",name:"Reconstrução",color:"#e0a36b",why:"Repõe a proteína que a descoloração tira e reforça as ligações do fio. É o que dá força e diminui a quebra.",steps:["sh","mR","cond","dry","leave","antiq","mousse","blow","oil"]},
+  {k:"H",name:"Hidratação",color:"#7fb3e0",why:"Repõe água no fio. Deixa o cabelo macio, com balanço e menos elástico quando molhado.",steps:["sh","bep","mH","cond","dry","leave","antiq","mousse","blow","oil"]},
+  {k:"N",name:"Nutrição",color:"#d9a441",why:"Repõe os óleos do fio. Tira o frizz e o aspecto de palha e segura a água da hidratação.",steps:["umect","shN","mN","cond","dry","leave","antiq","mousse","blow","oil"]}
+];
+const hStep=k=>{const o=HS[k];
+  if(!o.ids)return `<li><b>${o.t}</b><small>${o.h}</small></li>`;
+  const id=o.ids.find(av);
+  if(!id)return o.ess?`<li class="out"><b>${esc(nm(o.ids[0]))} acabou</b><small>Reponha logo: coloque em "Quero comprar depois" na aba Produtos.</small></li>`:"";
+  const gone=id!==o.ids[0]?` <em class="gone">Entrou no lugar de ${esc(nm(o.ids[0]))}, que acabou.</em>`:"";
+  return `<li${o.opt?' class="opt"':""}><b>${esc(nm(id))}</b><small>${o.h}${gone}</small></li>`};
+const hck=()=>S.ck.cabelo||(S.ck.cabelo={});
+function renderHair(){
+  const ck=hck(),washes=Object.keys(ck).filter(d=>ck[d]&&ck[d].am).sort();
+  const before=washes.filter(d=>d<today).length,done=!!(ck[today]&&ck[today].am);
+  const cur=HW[before%3],next=HW[(before+1)%3];
+  const last=washes.filter(d=>d<today).pop();
+  const days=last?Math.round((parse(today)-parse(last))/864e5):null;
+  $("hNext").innerHTML=`<small>${done?"Lavagem de hoje":"Próxima lavagem"}</small><b>${cur.name}</b><p>${done?`Depois desta vem ${next.name.toLowerCase()}.`:(days===null?"Toque no botão no dia em que lavar.":`Última lavagem: ${days===0?"hoje":days===1?"ontem":"há "+days+" dias"}.`)}</p><button id="hWash" aria-pressed="${done}">${done?"Lavei hoje ✓":"Lavei hoje"}</button>`;
+  $("hCyc").innerHTML=HW.map(w=>`<span class="${w===cur?"cur":""}">${w.name}</span>`).join("");
+  $("hWashes").innerHTML=HW.map(w=>`<details class="hwash"${w===cur?" open":""}><summary><i style="background:${w.color}"></i>${w.name}${w===cur?"<em>a próxima</em>":""}</summary><p class="why">${w.why}</p><ol class="steps">${w.steps.map(hStep).join("")}</ol></details>`).join("");
+  $("hDaily").innerHTML=["brush","sleep","night"].map(hStep).join("");
+}
+document.addEventListener("click",e=>{if(e.target.closest("#hWash")){const ck=hck(),v=!(ck[today]&&ck[today].am);ck[today]={am:v,pm:false};saveCache();renderHair();
+  if(sb)run(sb.from("checkins").upsert({prof:"cabelo",day:today,am:v,pm:false,updated_at:new Date().toISOString()}),"Salvo.").catch(()=>{})}});
+
 /* ---------- abas ---------- */
 function load(){
   for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
   LS.set("skin-tab-v2",prof);
-  const isP=prof==="prod";$("routine").hidden=isP;$("prodView").hidden=!isP;
+  const isP=prof==="prod",isH=prof==="hair";$("routine").hidden=isP||isH;$("prodView").hidden=!isP;$("hairView").hidden=!isH;
+  if(isH){document.documentElement.classList.remove("ele");document.title="Rotina de cabelo";renderHair();return}
   if(isP){document.documentElement.classList.remove("ele");document.title="Meus produtos";renderProd();return}
   document.documentElement.classList.toggle("ele",prof==="ele");
   const p=PR[prof];AM=p.AM;N=p.N;PLAN=p.PLAN;data=S.ck[prof]||(S.ck[prof]={});
