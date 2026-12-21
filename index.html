@@ -110,7 +110,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#c99a3d;color:#1a1208;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .sens{margin:0 0 16px}
-.sens>button{width:100%;min-height:44px;border:1.5px dashed var(--line);background:none;color:var(--mute);border-radius:14px;font-size:14px;padding:8px 12px}
+.sens>button{width:100%;min-height:56px;border:1.5px solid #2f7f72;background:#123a35;color:#9ff0de;border-radius:16px;font-size:16px;padding:10px 14px}.sens>button b,.sens>button small{display:block}.sens>button small{font-size:13px;color:#d6f5ee;font-weight:400;margin-top:2px}
 .sens.on{background:#123a35;border:1px solid #2f7f72;border-radius:18px;padding:14px 16px}
 .sens.on b{display:block;color:#9ff0de;font-size:16px}.sens.on small{display:block;margin:4px 0 10px;color:#d6f5ee;line-height:1.4}
 .sens .ctl{display:flex;gap:8px}.sens .ctl button{flex:1;min-height:40px;border:0;border-radius:999px;background:#1d5249;color:#e6fffa;font-weight:700}
@@ -393,8 +393,8 @@ const nightN=d=>sensOn()&&d>=today&&d<=sensEnd()?SENS:N[nightOf(parse(d).getDay(
 function setSens(v){S.settings["sens-"+prof]=v;saveCache();if(sb)run(sb.from("settings").upsert({key:"sens-"+prof,value:v}),"Salvo.").catch(()=>{});load()}
 function renderSens(){
   const b=$("sensBox");if(!b)return;
-  if(sensOn()){const e=parse(sensEnd());b.className="sens on";b.innerHTML=`<b>Modo pele sensível até ${e.getDate()}/${e.getMonth()+1}</b><small>Sem ativos: sem Zella, adapaleno, retinal, ácido nem aparelho. Só água, Cicaplast e protetor. Depois a rotina normal volta sozinha.</small><div class="ctl"><button id="sensMore">+2 dias</button><button id="sensOff">Encerrar agora</button></div>`}
-  else{b.className="sens";b.innerHTML=`<button id="sensOn">Pele irritada ou vermelha? Pausar ativos por 4 dias</button>`}
+  if(sensOn()){const e=parse(sensEnd());b.className="sens on";b.innerHTML=`<b>Modo pele sensível até ${e.getDate()}/${e.getMonth()+1}</b><small>Sem ativos: sem Zella, adapaleno, retinal, ácido nem aparelho. Só água, Cicaplast e protetor. Depois a rotina normal volta sozinha.</small><div class="ctl"><button id="sensMore">+2 dias</button><button id="sensOff">Não está mais sensível</button></div>`}
+  else{b.className="sens";b.innerHTML=`<button id="sensOn"><b>Minha pele está sensível</b><small>Ativa 4 dias de recuperação, sem ativos</small></button>`}
 }
 document.addEventListener("click",e=>{const id=e.target.id;
   if(id==="sensOn"){const d=parse(today);d.setDate(d.getDate()+3);setSens(key(d))}
