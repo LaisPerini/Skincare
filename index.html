@@ -109,8 +109,14 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .goneList summary{cursor:pointer;list-style:none}.goneList summary::-webkit-details-marker{display:none}.goneList summary h2::after{content:" ▾";font-size:.8em;opacity:.6}.goneList[open] summary h2::after{content:" ▴"}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#c99a3d;color:#1a1208;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
+.sens{margin:0 0 16px}
+.sens>button{width:100%;min-height:44px;border:1.5px dashed var(--line);background:none;color:var(--mute);border-radius:14px;font-size:14px;padding:8px 12px}
+.sens.on{background:#123a35;border:1px solid #2f7f72;border-radius:18px;padding:14px 16px}
+.sens.on b{display:block;color:#9ff0de;font-size:16px}.sens.on small{display:block;margin:4px 0 10px;color:#d6f5ee;line-height:1.4}
+.sens .ctl{display:flex;gap:8px}.sens .ctl button{flex:1;min-height:40px;border:0;border-radius:999px;background:#1d5249;color:#e6fffa;font-weight:700}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--rose);margin-bottom:2px}
 </style>
+<div id="sensBox" class="sens"></div>
 <section class="period am">
   <h2 class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Manhã</h2>
   <ol class="steps" id="amSteps"></ol>
@@ -373,6 +379,28 @@ Object.assign(P,{
   hTune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça vermelha (firmeza e rugas), quinta laranja (manchas). No domingo não use: a pele ainda está sensível do pore pad de sábado. Pele limpa e seca, nível 1, 5 minutos, na testa, bochechas e mandíbula. Evite o nariz: o calor pode piorar a vermelhidão."],
   pad:["Medicube Zero Pore Pad","Passe o lado liso no rosto todo e o lado texturizado só no nariz, sem força. Sem enxaguar. Passou do prazo: se os discos estiverem secos, jogue fora."]
 });
+Object.assign(P,{
+  sWater:["Limpeza só com água","Água fria ou morna, nunca quente. Seque com batidinhas, sem esfregar."],
+  sCica:["La Roche-Posay Cicaplast Baume B5+","Camada fina no rosto todo. Se estiver repuxando, pode passar mais nos pontos secos."],
+  sSpf:["La Roche-Posay Anthelios 100","Protetor sem cor, que irrita menos. Evite sol direto nesses dias."],
+  sClean:["Limpeza suave","Micelar no algodão sem esfregar, só se tiver protetor ou maquiagem, e enxágue com água fria. Sem sabonete e sem esfoliar."]
+});
+const SENS={name:"Modo pele sensível: só acalmar",color:"#7dd3c0",steps:["sClean","sCica"]},SAM=["sWater","sCica","sSpf"];
+const sensEnd=()=>S.settings["sens-"+prof]||"";
+const sensOn=()=>!!sensEnd()&&today<=sensEnd();
+const curAM=()=>sensOn()?SAM:AM;
+const nightN=d=>sensOn()&&d>=today&&d<=sensEnd()?SENS:N[nightOf(parse(d).getDay(),d)];
+function setSens(v){S.settings["sens-"+prof]=v;saveCache();if(sb)run(sb.from("settings").upsert({key:"sens-"+prof,value:v}),"Salvo.").catch(()=>{});load()}
+function renderSens(){
+  const b=$("sensBox");if(!b)return;
+  if(sensOn()){const e=parse(sensEnd());b.className="sens on";b.innerHTML=`<b>Modo pele sensível até ${e.getDate()}/${e.getMonth()+1}</b><small>Sem ativos: sem Zella, adapaleno, retinal, ácido nem aparelho. Só água, Cicaplast e protetor. Depois a rotina normal volta sozinha.</small><div class="ctl"><button id="sensMore">+2 dias</button><button id="sensOff">Encerrar agora</button></div>`}
+  else{b.className="sens";b.innerHTML=`<button id="sensOn">Pele irritada ou vermelha? Pausar ativos por 4 dias</button>`}
+}
+document.addEventListener("click",e=>{const id=e.target.id;
+  if(id==="sensOn"){const d=parse(today);d.setDate(d.getDate()+3);setSens(key(d))}
+  if(id==="sensMore"){const d=parse(sensEnd());d.setDate(d.getDate()+2);setSens(key(d))}
+  if(id==="sensOff"){const d=parse(today);d.setDate(d.getDate()-1);setSens(key(d))}
+});
 const PR={
   eu:{title:"Minha rotina de skincare",store:"skin-checkins",AM:["radAm","zella","eye","cosrx","spf","make"],PLAN:["rec","ada","rec","ada","rec","ada","exf"],N:{
   ada:{name:"Noite do adapaleno",color:"var(--rose)",steps:["rad","dry","ada","cera","eye"]},
@@ -527,8 +555,9 @@ function nightOf(dow,dateKey){
   return k;
 }
 function renderWeek(){
-  $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${N[nightOf(i,today)].color}"></i></button>`).join("");
-  const n=N[nightOf(nightDay,today)];
+  const dOf=i=>{const d=parse(today);d.setDate(d.getDate()+((i-d.getDay()+7)%7));return key(d)};
+  $("week").innerHTML=WD.map((w,i)=>`<button data-d="${i}" aria-pressed="${i===nightDay}">${w}<i style="background:${nightN(dOf(i)).color}"></i></button>`).join("");
+  const n=nightN(dOf(nightDay));
   $("nightName").textContent=WDL[nightDay][0].toUpperCase()+WDL[nightDay].slice(1)+": "+n.name;
   $("pmSteps").innerHTML=n.steps.filter(k=>!(nightDay===0&&(k==="tune"||k==="hTune"))).map(k=>{
     const t=(LED[prof]||{})[nightDay];
@@ -545,7 +574,7 @@ function streak(){
 function renderTop(){
   const d=parse(sel),v=data[sel]||{},isToday=sel===today;
   $("dayLabel").textContent=(isToday?"Hoje, ":"Editando ")+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-  const n=N[nightOf(d.getDay(),sel)];
+  const n=nightN(sel);
   $("tonight").innerHTML=`<span>${isToday?"Hoje à noite":"Noite desse dia"}</span><b>${n.name}</b>`;
   for(const[id,f]of[["ckAm","am"],["ckPm","pm"]]){const b=$(id);b.setAttribute("aria-pressed",!!v[f]);b.querySelector("strong").textContent=v[f]?"Feito ✓":"Marcar feito"}
   $("backToday").hidden=isToday;
@@ -575,7 +604,7 @@ function useSamples(f,done){
   const uk="skin-used-"+prof+"-"+sel+"-"+f;
   if(done){
     const d=parse(sel),night=nightOf(d.getDay(),sel);
-    const keys=f==="am"?AM:N[night].steps;
+    const keys=f==="am"?curAM():nightN(sel).steps;
     const ids=[...new Set(keys.map(k=>sampleFor(k,f==="am",night)).filter(Boolean).map(s=>s[0].id))];
     ids.forEach(id=>{const p=S.products.find(x=>x.id===id);const q=Math.max(0,(p.qty??1)-1);upd(id,q?{qty:q}:{qty:0,status:"out"})});
     LS.set(uk,ids);
@@ -583,7 +612,7 @@ function useSamples(f,done){
     LS.get(uk,[]).forEach(id=>{const p=S.products.find(x=>x.id===id);if(p)upd(id,{qty:(p.qty||0)+1,status:""})});
     LS.set(uk,[]);
   }
-  $("amSteps").innerHTML=AM.map(k=>withInfo(k,stepHtml(k,true))).join("");renderWeek();
+  $("amSteps").innerHTML=curAM().map(k=>withInfo(k,stepHtml(k,true))).join("");renderSens();renderWeek();
 }
 function toggle(f){
   const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;S.ck[prof]=data;saveCache();render();
@@ -734,7 +763,7 @@ function load(){
   const p=PR[prof];AM=p.AM;N=p.N;PLAN=p.PLAN;data=S.ck[prof]||(S.ck[prof]={});
   $("title").textContent=p.title;document.title=p.title;
   for(const d of document.querySelectorAll("section [data-p]"))d.hidden=d.dataset.p!==prof;
-  $("amSteps").innerHTML=AM.map(k=>withInfo(k,stepHtml(k,true))).join("");
+  $("amSteps").innerHTML=curAM().map(k=>withInfo(k,stepHtml(k,true))).join("");renderSens();
   $("legend").innerHTML=Object.values(N).map(n=>`<span><i style="background:${n.color}"></i>${n.name}</span>`).join("");
   renderProg();renderPhotos();renderWeek();render();
 }
