@@ -376,6 +376,7 @@ Object.assign(P,{
   hCera:["CeraVe PM Loção Hidratante","Por cima do retinal, para não ressecar."],
   hCream:["Dr. C.Tuna Rich Moisturizer (usar primeiro)","Hidrata e ajuda na firmeza. Passou do prazo: se a cor, o cheiro e a textura estiverem normais, use até acabar; se mudou, jogue fora. Depois volta o Medicube Triple Collagen."],
   al7:["Tônico Principia AL-7","No algodão, só no nariz e na testa, onde os poros são maiores. Sem enxaguar."],
+  hEye:["Creme de olhos","Só aparece enquanto houver amostra."],
   hTune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça vermelha (firmeza e rugas), quinta laranja (manchas). No domingo não use: a pele ainda está sensível do pore pad de sábado. Pele limpa e seca, nível 1, 5 minutos, na testa, bochechas e mandíbula. Evite o nariz: o calor pode piorar a vermelhidão."],
   pad:["Medicube Zero Pore Pad","Passe o lado liso no rosto todo e o lado texturizado só no nariz, sem força. Sem enxaguar. Passou do prazo: se os discos estiverem secos, jogue fora."]
 });
@@ -407,7 +408,7 @@ const PR={
   rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["rad","gen","olayC","tune","cream","eye"]},
   exf:{name:"Noite do SkinCeuticals",color:"#c99a3d",steps:["rad","skc","cica","eye"]}
   }},
-  ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hSpf"],PLAN:["rec","ret","rec","ret","rec","ret","ton"],N:{
+  ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hEye","hSpf"],PLAN:["rec","ret","rec","ret","rec","ret","ton"],N:{
     ret:{name:"Noite do retinal",color:"var(--rose)",steps:["hClean","ret","hCera"]},
     rec:{name:"Noite de creme",color:"var(--sage)",steps:["hClean","hTune","hCream"]},
     ton:{name:"Noite do pore pad",color:"#c99a3d",steps:["hClean","pad","hCream"]}
@@ -465,6 +466,7 @@ const INFO={
   olayC:"Segundo sérum, com peptídeos que ajudam na firmeza. É mais denso que o primeiro, então vem depois: sempre do mais leve para o mais pesado.",
   tune:"O aparelho usa radiofrequência e luz LED para estimular firmeza e tratar a pele. Vem depois dos séruns, que ajudam ele a deslizar, e antes do creme, que fecha tudo. Fica fora das noites de ácido e adapaleno para não irritar.",
   cream:"O creme é a tampa: é mais grosso, fica por cima e segura a água e os séruns dentro da pele a noite toda.",
+  hEye:"A pele ao redor dos olhos é mais fina. A vitamina C ali ajuda nas olheiras e nas linhas finas.",
   hClean:"Tira oleosidade, suor e protetor. De manhã, depois de barbear, a pele já está sensível, então só água basta.",
   vitc:"A vitamina C é antioxidante: protege do sol e da poluição durante o dia e ajuda a clarear manchas. Por isso de manhã, antes do protetor; juntos eles protegem mais.",
   hSpf:"Última etapa da manhã. As manchas escurecem com qualquer sol, então sem protetor o tratamento não segura.",
@@ -492,7 +494,7 @@ const SWAP={
   ele:{
     hClean:[{id:"am_lrpc",am:1,h:"Gel com LHA e ácido salicílico: massageie no nariz e na testa por 30 segundos e enxágue."},
             {id:"am_cerag",am:1,h:"Massageie com água morna por 30 segundos e enxágue."}],
-    vitc:[{id:"am_melora",h:"Vitamina C para a área dos olhos: um pouco ao redor, com batidinhas, longe dos cílios. Fica no lugar do Olay Vitamin C."}],
+    hEye:[{id:"am_melora",h:"Vitamina C para a área dos olhos: um pouco ao redor, com batidinhas, longe dos cílios, depois da vitamina C do rosto."}],
     hCream:[{id:"am_whoo",h:"Espalhe no rosto e no pescoço."},
             {id:"am_klassis",no:["ton"],h:"Gel creme clareador: camada fina nas manchas e no rosto todo."}]
   }
@@ -535,6 +537,7 @@ const ESS=new Set(["spf","hSpf","rad","hClean","ada","zella","ret"]);
 const clean=t=>t.replace(/ \(usar primeiro\)| \(opcional\)/,"");
 const stepHtml=(k,isAm,night)=>{const[p,h]=P[k];const s=sampleFor(k,isAm,night);
   if(s){const n=s[0].name.replace(/\s*\([^)]*\)\s*$/,"");return `<li class="amo"><b><span class="tag">Amostra</span>${esc(n)}</b><small>${s[1].h} Quando acabar, marque "Acabou" em Produtos e volta: ${clean(p)}.</small></li>`}
+  if(k==="hEye")return "";
   const ch=(CH[prof]||{})[k];
   if(ch){
     const first=ch[0],firstIds=first.ids||(first.id?[first.id]:[]);
