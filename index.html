@@ -830,15 +830,18 @@ const HS={
   leave:{ids:["c_bond","c_revival"],h:"No cabelo úmido, do meio às pontas, longe das fitas. O Blonde Repair é feito para cabelo com luzes, nutre, tira o frizz e já protege do calor do secador."},
   antiq:{ids:["c_antiq"],opt:1,h:"Se o cabelo estiver embaraçando ou quebrando, borrife no comprimento antes de pentear."},
   mousse:{ids:["c_mousse"],opt:1,h:"Para volume: uma bola pequena no comprimento antes de secar, nunca nas fitas."},
-  oil:{ids:["c_oil_bb","c_oil_fino","c_oil_ess","c_oil_truss","c_oil_ogx"],h:"Depois de secar: 1 a 2 gotas nas mãos, só nas pontas. Use um óleo até acabar e passe para o próximo."},
+  oil:{ids:["c_oil_bb","c_oil_fino","c_oil_ess","c_oil_truss","c_oil_ogx"],h:"Depois de secar: 1 a 2 gotas nas mãos, só nas pontas."},
+  oilR:{ids:["c_oil_bb","c_oil_truss","c_oil_ess"],h:"Depois de secar: 1 a 2 gotas nas mãos, só nas pontas. Tem ativos que reconstroem as ligações do fio e completam a reconstrução."},
+  oilH:{ids:["c_oil_fino","c_oil_ess","c_oil_bb"],h:"Depois de secar: 1 a 2 gotas nas mãos, só nas pontas. É leve e sela a água da hidratação sem pesar."},
+  oilN:{ids:["c_oil_ogx","c_oil_ess","c_oil_fino"],h:"Depois de secar: 1 a 2 gotas nas mãos, só nas pontas. O argan é mais nutritivo e tira o frizz e o aspecto de palha."},
   brush:{t:"Escovar 2 vezes ao dia",h:"Segure a raiz com a outra mão para não puxar as fitas, e desembarace também entre elas."},
   sleep:{ids:["c_sleep"],h:"À noite, 1 bombada só nas pontas, se estiverem secas."},
   night:{t:"Dormir com o cabelo protegido",h:"Trança frouxa ou rabo baixo, de preferência em fronha ou touca de cetim. Evita embaraçar e puxar as fitas."}
 };
 const HW={
-  R:{name:"Reconstrução",color:"#e0a36b",why:"Repõe a proteína que a descoloração tira e reforça as ligações do fio. Dá força e diminui a quebra.",steps:["sh","mR","cond","leave","antiq","mousse","oil"]},
-  H:{name:"Hidratação",color:"#7fb3e0",why:"Repõe água no fio. Deixa o cabelo macio e com balanço.",steps:["sh","bep","mH","cond","leave","antiq","mousse","oil"]},
-  N:{name:"Nutrição",color:"#b98be0",why:"Repõe os óleos do fio. Tira o frizz e o aspecto de palha e segura a água da hidratação.",steps:["umect","shN","mN","cond","leave","antiq","mousse","oil"]},
+  R:{name:"Reconstrução",color:"#e0a36b",why:"Repõe a proteína que a descoloração tira e reforça as ligações do fio. Dá força e diminui a quebra.",steps:["sh","mR","cond","leave","antiq","mousse","oilR"]},
+  H:{name:"Hidratação",color:"#7fb3e0",why:"Repõe água no fio. Deixa o cabelo macio e com balanço.",steps:["sh","bep","mH","cond","leave","antiq","mousse","oilH"]},
+  N:{name:"Nutrição",color:"#b98be0",why:"Repõe os óleos do fio. Tira o frizz e o aspecto de palha e segura a água da hidratação.",steps:["umect","shN","mN","cond","leave","antiq","mousse","oilN"]},
   L:{name:"Só lavei",color:"#9aa0a6",why:"Lavagem rápida, sem máscara. Não conta no ciclo.",steps:["sh","cond","leave","oil"]}
 };
 const CYC=["R","H","N"],nextK=k=>k?CYC[(CYC.indexOf(k)+1)%3]:"R";
