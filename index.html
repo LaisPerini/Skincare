@@ -432,7 +432,7 @@ Object.assign(P,{
   hCream:["Dr. C.Tuna Rich Moisturizer (usar primeiro)","Hidrata e ajuda na firmeza. Passou do prazo: se a cor, o cheiro e a textura estiverem normais, use até acabar; se mudou, jogue fora. Depois volta o Medicube Triple Collagen."],
   al7:["Tônico Principia AL-7","No algodão, só no nariz e na testa, onde os poros são maiores. Sem enxaguar."],
   hEye:["Creme de olhos","Só aparece enquanto houver amostra."],
-  hTune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça vermelha (firmeza e rugas), quinta laranja (manchas). No domingo não use: a pele ainda está sensível do pore pad de sábado. Pele limpa e seca, nível 1, 5 minutos, na testa, bochechas e mandíbula. Evite o nariz: o calor pode piorar a vermelhidão."],
+  hTune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça vermelha (firmeza e rugas), quinta laranja (manchas). No domingo não use: a pele ainda está sensível do pore pad de sábado. Passe depois que o creme absorver (uns 5 minutos), não precisa de gel. Nível 1, 5 minutos, de dentro para fora, na testa, bochechas e mandíbula. Evite o nariz: o calor pode piorar a vermelhidão."],
   pad:["Medicube Zero Pore Pad","Passe o lado liso no rosto todo e o lado texturizado só no nariz, sem força. Sem enxaguar. Passou do prazo: se os discos estiverem secos, jogue fora."]
 });
 Object.assign(P,{
@@ -465,7 +465,7 @@ const PR={
   }},
   ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hEye","hSpf"],PLAN:["rec","ret","rec","ret","rec","ret","ton"],N:{
     ret:{name:"Noite do retinal",color:"var(--rose)",steps:["hClean","ret","hCera"]},
-    rec:{name:"Noite de creme",color:"var(--sage)",steps:["hClean","hTune","hCream"]},
+    rec:{name:"Noite de creme",color:"var(--sage)",steps:["hClean","hCream","hTune"]},
     ton:{name:"Noite do pore pad",color:"#c99a3d",steps:["hClean","pad","hCream"]}
   }}
 };
@@ -527,10 +527,10 @@ const INFO={
   hSpf:"Última etapa da manhã. As manchas escurecem com qualquer sol, então sem protetor o tratamento não segura.",
   ret:"O retinal é um retinoide: estimula colágeno (rugas) e renova a pele (poros e manchas). Vai sozinho na pele limpa e seca.",
   hCera:"O retinal resseca. O hidratante por cima repara a barreira sem diluir o tratamento.",
-  hCream:"Nas noites sem retinal a pele descansa. O creme sela a hidratação e ajuda a recuperar.",
+  hCream:"Nas noites sem retinal a pele descansa. O creme sela a hidratação e ajuda a recuperar. Na noite do aparelho, ele vem antes, porque o aparelho é usado depois que o creme absorve.",
   pad:"Algodão com ácido que limpa os poros do nariz e da testa. Entra no lugar do retinal nessa noite para não somar irritação.",
   al7:"Tônico com ácido que limpa os poros do nariz e da testa. Entra no lugar do retinal nessa noite para não somar irritação.",
-  hTune:"O aparelho usa radiofrequência e luz LED para estimular colágeno e firmeza. Fica fora da noite do retinal para não irritar."
+  hTune:"O aparelho usa radiofrequência e luz LED para estimular colágeno e firmeza. A Medicube indica usar depois que os produtos absorveram, sem gel. Fica fora da noite do retinal para não irritar."
 };
 const withInfo=(k,html)=>!html||!INFO[k]?html:html.replace(/<\/li>$/,`<button class="ib" aria-label="Para que serve">i</button><div class="inf" hidden>${INFO[k]}</div></li>`);
 // amostras: entram no lugar do passo enquanto houver (status diferente de "Acabou" e quantidade > 0)
