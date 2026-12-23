@@ -431,6 +431,7 @@ Object.assign(P,{
   hCera:["CeraVe PM Loção Hidratante","Por cima do retinal, para não ressecar."],
   hCream:["Dr. C.Tuna Rich Moisturizer (usar primeiro)","Hidrata e ajuda na firmeza. Passou do prazo: se a cor, o cheiro e a textura estiverem normais, use até acabar; se mudou, jogue fora. Depois volta o Medicube Triple Collagen."],
   al7:["Tônico Principia AL-7","No algodão, só no nariz e na testa, onde os poros são maiores. Sem enxaguar."],
+  hAmCream:["Dr. C.Tuna Rich Moisturizer (usar primeiro)","Uma camada bem fina no rosto e no pescoço e espere 2 minutos antes do protetor. Se deixar o rosto brilhando, troque pelo CeraVe PM, que é mais leve."],
   hEye:["Creme de olhos","Só aparece enquanto houver amostra."],
   hTune:["Medicube AGE-R Ultra Tune (opcional)","Luz pelo app AGE-R: terça vermelha (firmeza e rugas), quinta laranja (manchas). No domingo não use: a pele ainda está sensível do pore pad de sábado. Passe depois que o creme absorver (uns 5 minutos), não precisa de gel. Nível 1, 5 minutos, de dentro para fora, na testa, bochechas e mandíbula. Evite o nariz: o calor pode piorar a vermelhidão."],
   pad:["Medicube Zero Pore Pad","Passe o lado liso no rosto todo e o lado texturizado só no nariz, sem força. Sem enxaguar. Passou do prazo: se os discos estiverem secos, jogue fora."]
@@ -463,7 +464,7 @@ const PR={
   rec:{name:"Noite de recuperação",color:"var(--sage)",steps:["rad","gen","olayC","tune","cream","eye"]},
   exf:{name:"Noite do SkinCeuticals",color:"#c99a3d",steps:["rad","skc","cica","eye"]}
   }},
-  ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hEye","hSpf"],PLAN:["rec","ret","rec","ret","rec","ret","ton"],N:{
+  ele:{title:"Rotina do marido",store:"skin-checkins-ele",AM:["hClean","vitc","hEye","hAmCream","hSpf"],PLAN:["rec","ret","rec","ret","rec","ret","ton"],N:{
     ret:{name:"Noite do retinal",color:"var(--rose)",steps:["hClean","ret","hCera"]},
     rec:{name:"Noite de creme",color:"var(--sage)",steps:["hClean","hCream","hTune"]},
     ton:{name:"Noite do pore pad",color:"#c99a3d",steps:["hClean","pad","hCream"]}
@@ -521,6 +522,7 @@ const INFO={
   olayC:"Segundo sérum, com peptídeos que ajudam na firmeza. É mais denso que o primeiro, então vem depois: sempre do mais leve para o mais pesado.",
   tune:"O aparelho usa radiofrequência e luz LED para estimular firmeza e tratar a pele. Vem depois dos séruns, que ajudam ele a deslizar, e antes do creme, que fecha tudo. Fica fora das noites de ácido e adapaleno para não irritar.",
   cream:"O creme é a tampa: é mais grosso, fica por cima e segura a água e os séruns dentro da pele a noite toda.",
+  hAmCream:"Hidrata e deixa a pele pronta para o protetor. Sem hidratante, o barbear e o sol ressecam e marcam mais as rugas.",
   hEye:"A pele ao redor dos olhos é mais fina. A vitamina C ali ajuda nas olheiras e nas linhas finas.",
   hClean:"Tira oleosidade, suor e protetor. De manhã, depois de barbear, a pele já está sensível, então só água basta.",
   vitc:"A vitamina C é antioxidante: protege do sol e da poluição durante o dia e ajuda a clarear manchas. Por isso de manhã, antes do protetor; juntos eles protegem mais.",
@@ -582,6 +584,7 @@ const CH={
   ele:{
     hClean:[{id:"rad"}],vitc:[{id:"vitc"}],ret:[{id:"ret"}],
     hSpf:[{id:"spf"},{id:"ucov",t:"La Roche-Posay Anthelios Ultra Cover",h:"Rosto, testa, orelhas e pescoço."}],
+    hAmCream:[{id:"tuna"},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Camada fina no rosto e no pescoço antes do protetor. É leve e a niacinamida ajuda nos poros e nas manchas."}],
     hCera:[{id:"cera"},{id:"medi",t:"Medicube Triple Collagen Cream",h:"Por cima do retinal, para não ressecar."}],
     hCream:[{id:"tuna"},{id:"medi",t:"Medicube Triple Collagen Cream",h:"Camada fina no rosto e no pescoço."},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Camada fina no rosto e no pescoço."}],
     pad:[{id:"pad"},{id:"al7",t:"Tônico Principia AL-7",h:"No algodão, só no nariz e na testa. Sem enxaguar."}]
