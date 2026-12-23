@@ -485,7 +485,7 @@ const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persi
 const NODATE=["Aparelhos","Amostras"];
 const CAT_ORDER=["Limpeza","Tônicos e ácidos","Tratamento","Séruns","Hidratantes e olhos","Aparelhos","Protetor solar","Amostras","Cabelo: lavar","Cabelo: máscaras","Cabelo: finalizar","Cabelo: óleos","Outros"];
 // meses após aberto: bula (Zella 90 dias, adapaleno Medley 9 meses), fabricante (Cicaplast, Génifique, CeraVe 12M) ou estimativa para ativos instáveis
-const PAO={zella:3,ada:9,vitc:6,ret:6,mix:6,al7:6,pad:6,yeux:6};
+const PAO={vitc12:6,zella:3,ada:9,vitc:6,ret:6,mix:6,al7:6,pad:6,yeux:6};
 const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:""};
 
 // estado (cache local para abrir rápido; a fonte é o banco)
@@ -582,7 +582,7 @@ const CH={
     cream:[{ids:["abs","medi"],h:CREAM_H},{id:"cica",t:"La Roche-Posay Cicaplast Baume B5+",h:"Camada fina no rosto todo."},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Camada fina no rosto todo."}]
   },
   ele:{
-    hClean:[{id:"rad"}],vitc:[{id:"vitc"}],ret:[{id:"ret"}],
+    hClean:[{id:"rad"}],vitc:[{id:"vitc"},{id:"vitc12",t:"La Roche-Posay Pure Vitamin C12",h:"De manhã, depois da limpeza: 4 a 5 gotas no rosto e no pescoço, espere secar e siga com o hidratante. Guarde fechado, longe do sol e do vapor do banho. Se escurecer muito, oxidou."}],ret:[{id:"ret"}],
     hSpf:[{id:"spf"},{id:"ucov",t:"La Roche-Posay Anthelios Ultra Cover",h:"Rosto, testa, orelhas e pescoço."}],
     hAmCream:[{id:"tuna"},{id:"cera",t:"CeraVe PM Loção Hidratante",h:"Camada fina no rosto e no pescoço antes do protetor. É leve e a niacinamida ajuda nos poros e nas manchas."}],
     hCera:[{id:"cera"},{id:"medi",t:"Medicube Triple Collagen Cream",h:"Por cima do retinal, para não ressecar."}],
