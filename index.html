@@ -94,6 +94,9 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .period .ph{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 .period.am .ph svg{color:light-dark(#c27c0e,#ffc857)}
 .period.pm .ph svg{color:light-dark(#5b4bb7,#b8a9ff)}
+.period.am{border-color:rgba(255,200,87,.45);background:linear-gradient(180deg,rgba(255,190,80,.16),rgba(255,190,80,.05) 60%)}
+.period.pm{border-color:rgba(120,160,255,.45);background:linear-gradient(180deg,rgba(90,130,255,.18),rgba(90,130,255,.05) 60%)}
+.period.am .ph{border-bottom-color:rgba(255,200,87,.3)}.period.pm .ph{border-bottom-color:rgba(120,160,255,.3)}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:14px 16px 14px 58px;margin-bottom:10px;position:relative}
 .steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--blush);color:var(--num);font-weight:700;display:grid;place-items:center}
