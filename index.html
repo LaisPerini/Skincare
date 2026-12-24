@@ -301,6 +301,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 .wish input{flex:1}
 .btn{border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--rose);color:#fff;font-weight:700}
 .rm{border:0;border-radius:14px;min-height:44px;background:none;color:var(--mute);min-width:44px;padding:0}
+.pl .nm small .et{display:inline;font-weight:800;color:var(--ink)}
 .tipo{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:4px;margin-top:14px}.tipo button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;font-weight:700;color:var(--mute)}.tipo button[aria-pressed=true]{background:var(--rose);color:#fff}
 .filt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
 .filt label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -777,6 +778,7 @@ function sampleLine(p){
   const cls=d<0?"red":d<=60?"yel":"";
   return `<span class="ol ${cls}">${d<0?"Vencida desde ":"Vence em "}<b>${parse(p.expires).toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"})}</b>${q}</span>`;
 }
+const whoHtml=p=>{const w=esc(p.who||"");if(!isHair(p))return w;const i=w.indexOf(" · ");return i<0?w:`<strong class="et">${w.slice(0,i)}</strong>${w.slice(i)}`};
 const byName=(a,b)=>a.name.localeCompare(b.name,"pt",{sensitivity:"base",numeric:true});
 function renderProd(){
   const urgent=S.products.filter(p=>(p.status||"")!=="out"&&p.cat!=="Aparelhos"&&passT(p)).map(p=>[p,daysLeft(p)]).filter(([,d])=>d!==null).filter(([,d])=>d<=30).sort((a,b)=>a[1]-b[1]);
@@ -792,7 +794,7 @@ function renderProd(){
     const ageTxt=age===null?"":(age<1?"menos de 1 mês":age+(age===1?" mês":" meses"));
     const st2=left===null?"":left<0?"red":left<=30?"yel":"";
     const openLine=age===null?"":`<span class="ol ${st2}">Aberto há <b>${ageTxt}</b>${st2==="red"?" · passou do prazo, confira cor e cheiro":st2==="yel"?` · vence em ${left} ${left===1?"dia":"dias"}`:""}</span>`;
-    return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.who)}${!NODATE.includes(p.cat)?` · dura <b class="w">${lim} meses</b> depois de aberto`:""}</small>${!NODATE.includes(p.cat)?openLine:""}${p.cat==="Amostras"?sampleLine(p):""}</div>${p.cat==="Amostras"?`<div class="ctl dates"><label class="dl">Validade<input type="date" class="fld ex" data-id="${esc(p.id)}" value="${esc(p.expires||"")}"></label><label class="dl">Quantidade<input type="number" inputmode="numeric" min="0" max="99" class="fld qty" data-id="${esc(p.id)}" value="${esc(p.qty??"")}"></label></div>`:""}${NODATE.includes(p.cat)?"":`<div class="ctl dates"><label class="dl">Aberto em<input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}"></label><label class="dl">Dura (meses)<input type="number" inputmode="numeric" min="1" max="60" class="fld pao" data-id="${esc(p.id)}" value="${esc(lim)}"></label></div>`}<div class="ctl"><button class="st ${esc(v)}" data-id="${esc(p.id)}" style="flex:1">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):(S.products.length?'<p class="note" style="margin-top:20px">Nenhum produto com esse filtro.</p>':'<p class="note">Carregando produtos…</p>'));
+    return `<li class="${esc(v)}"><div class="nm"><b>${esc(p.name)}</b><small>${whoHtml(p)}${!NODATE.includes(p.cat)?` · dura <b class="w">${lim} meses</b> depois de aberto`:""}</small>${!NODATE.includes(p.cat)?openLine:""}${p.cat==="Amostras"?sampleLine(p):""}</div>${p.cat==="Amostras"?`<div class="ctl dates"><label class="dl">Validade<input type="date" class="fld ex" data-id="${esc(p.id)}" value="${esc(p.expires||"")}"></label><label class="dl">Quantidade<input type="number" inputmode="numeric" min="0" max="99" class="fld qty" data-id="${esc(p.id)}" value="${esc(p.qty??"")}"></label></div>`:""}${NODATE.includes(p.cat)?"":`<div class="ctl dates"><label class="dl">Aberto em<input type="date" class="fld od" data-id="${esc(p.id)}" value="${esc(p.opened||"")}"></label><label class="dl">Dura (meses)<input type="number" inputmode="numeric" min="1" max="60" class="fld pao" data-id="${esc(p.id)}" value="${esc(lim)}"></label></div>`}<div class="ctl"><button class="st ${esc(v)}" data-id="${esc(p.id)}" style="flex:1">${ST[v]||"Tenho"}</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`}).join("")}</ul></div>`).join(""):(S.products.length?'<p class="note" style="margin-top:20px">Nenhum produto com esse filtro.</p>':'<p class="note">Carregando produtos…</p>'));
   const gone=S.products.filter(p=>(p.status||"")==="out"&&passT(p)).sort(byName);
   if(gone.length)$("prodList").insertAdjacentHTML("beforeend",`<details class="cat goneList"${LS.get("skin-gone-open",false)?" open":""}><summary><h2>Acabaram (${gone.length})</h2></summary><p class="note">Saíram da rotina. Se comprar de novo, toque em "Tenho de novo".</p><ul class="pl">${gone.map(p=>`<li class="out"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.cat)}</small></div><div class="ctl"><button class="st again" data-id="${esc(p.id)}" style="flex:1">Tenho de novo</button>${p.custom?`<button class="rm pdel" data-id="${esc(p.id)}" aria-label="Apagar produto">✕</button>`:""}</div></li>`).join("")}</ul></details>`);
   const all=S.products.filter(passT).map(p=>p.status||"");
@@ -913,7 +915,7 @@ function load(){
   for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
   LS.set("skin-tab-v2",prof);
   const isP=prof==="prod",isH=prof==="hair";$("routine").hidden=isP||isH;$("prodView").hidden=!isP;$("hairView").hidden=!isH;
-  document.documentElement.classList.toggle("eu",prof==="eu");
+  document.documentElement.classList.toggle("eu",prof==="eu"||prof==="prod");
   if(isH){document.documentElement.classList.remove("ele");document.title="Rotina de cabelo";renderHair();return}
   if(isP){document.documentElement.classList.remove("ele");document.title="Meus produtos";renderProd();return}
   document.documentElement.classList.toggle("ele",prof==="ele");
