@@ -46,6 +46,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .ck{border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:18px;min-height:84px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
 .ck span{font-size:14px;opacity:.85}
 .ck strong{font-size:20px}
+.ck:disabled{opacity:.55}
 .ck[aria-pressed=true]{background:#fff;color:var(--rose);border-color:#fff}
 .ck[aria-pressed=true] span{opacity:1}
 .stats{display:flex;gap:22px;margin-top:16px;font-size:14px}
@@ -500,7 +501,9 @@ const ST={"":"Tenho",low:"Acabando",out:"Acabou"},NEXT={"":"low",low:"out",out:"
 let S=LS.get("skin-cache",null)||{ck:{eu:LS.get("skin-checkins",{}),ele:LS.get("skin-checkins-ele",{})},products:[],wish:[],settings:{},photos:[]};
 const saveCache=()=>LS.set("skin-cache",S);
 let data={};
-const now=new Date();
+// o dia do skincare vira às 5h: até as 4:59 ainda conta como o dia anterior
+const DAY_START=5,skinDay=()=>{const d=new Date();d.setHours(d.getHours()-DAY_START);return key(d)};
+const now=parse(skinDay());
 let today=key(now),sel=today,viewY=now.getFullYear(),viewM=now.getMonth(),nightDay=now.getDay();
 const tab=LS.get("skin-tab-v2",null);if(["ele","prod","hair"].includes(tab))prof=tab;
 
@@ -642,10 +645,10 @@ function streak(){
 }
 function renderTop(){
   const d=parse(sel),v=data[sel]||{},isToday=sel===today;
-  $("dayLabel").textContent=(isToday?"Hoje, ":"Editando ")+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  $("dayLabel").textContent=(isToday?"Hoje, ":"Só para ver: ")+d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
   const n=nightN(sel);
   $("tonight").innerHTML=`<span>${isToday?"Hoje à noite":"Noite desse dia"}</span><b>${n.name}</b>`;
-  for(const[id,f]of[["ckAm","am"],["ckPm","pm"]]){const b=$(id);b.setAttribute("aria-pressed",!!v[f]);b.querySelector("strong").textContent=v[f]?"Feito ✓":"Marcar feito"}
+  for(const[id,f]of[["ckAm","am"],["ckPm","pm"]]){const b=$(id);b.setAttribute("aria-pressed",!!v[f]);b.disabled=!isToday;b.querySelector("strong").textContent=v[f]?"Feito ✓":(isToday?"Marcar feito":"Não feito")}
   $("backToday").hidden=isToday;
   $("streak").textContent=streak();
   const pre=now.getFullYear()+"-"+pad(now.getMonth()+1);
@@ -684,6 +687,7 @@ function useSamples(f,done){
   $("amSteps").innerHTML=curAM().map(k=>withInfo(k,stepHtml(k,true))).join("");renderSens();renderWeek();
 }
 function toggle(f){
+  if(sel!==today)return;
   const v={...(data[sel]||{})};v[f]=!v[f];data[sel]=v;S.ck[prof]=data;saveCache();render();
   if(sel===today)useSamples(f,v[f]);
   if(sb)run(sb.from("checkins").upsert({prof,day:sel,am:!!v.am,pm:!!v.pm,updated_at:new Date().toISOString()}),"Salvo.").catch(()=>{});
@@ -973,7 +977,7 @@ $("loginForm").addEventListener("submit",async e=>{
   if(error){$("loginErr").textContent=/invalid/i.test(error.message)?"Senha incorreta.":"Não consegui entrar. Confira a internet.";return}
   $("login").hidden=true;$("pw").value="";start();
 });
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("login").hidden){const k=key(new Date());if(k!==today){today=k;sel=k}sync()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("login").hidden){const k=skinDay();if(k!==today){today=k;sel=k;nightDay=parse(k).getDay()}sync()}});
 start();
 }
 </script>
