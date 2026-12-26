@@ -385,6 +385,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
     <li>Depois do mar, enxágue com água doce assim que der. Sal seco resseca o fio e solta a cola das fitas.</li>
     <li>Na lavagem, prefira a hidratação: máscara Fino com Bepantol. É o que o cabelo mais pede com sol e sal.</li>
     <li>Seque as fitas antes de dormir. No barco a umidade é alta e o cabelo demora para secar.</li>
+    <li>Leve o spray Essential Antiquebra: tem filtro UV. Borrife no comprimento antes de pegar sol para proteger a cor das luzes.</li>
     <li>Chapéu protege o loiro das luzes de amarelar com o sol.</li>
   </ul></div>
   <div class="hcard"><h2 style="margin:0 0 4px">Lista da mala</h2><p class="note" style="margin:0 0 10px">Toque para marcar o que já guardou.</p><div id="tPack"></div></div>
@@ -893,7 +894,7 @@ const HS={
   mN:{ids:["c_mk_divine","c_mk_glow"],h:MASK_H},
   cond:{ids:["c_cond_ess"],h:"De 1 a 2 minutos só nas pontas, para fechar e desembaraçar. Enxágue com água morna para fria."},
   leave:{ids:["c_bond","c_revival"],h:"No cabelo úmido, do meio às pontas, longe das fitas. O Blonde Repair é feito para cabelo com luzes, nutre, tira o frizz e já protege do calor do secador."},
-  antiq:{ids:["c_antiq"],opt:1,h:"Se o cabelo estiver embaraçando ou quebrando, borrife no comprimento antes de pentear."},
+  antiq:{ids:["c_antiq"],opt:1,h:"É protetor térmico com filtro UV. Borrife no comprimento antes do secador ou da chapinha quando estiver usando o Revival, que não protege do calor, ou se o cabelo estiver embaraçando. No sol, protege a cor das luzes."},
   mousse:{ids:["c_mousse"],opt:1,h:"Para volume: uma bola pequena no comprimento antes de secar, nunca nas fitas."},
   oil:{ids:["c_oil_bb","c_oil_fino","c_oil_ess","c_oil_truss","c_oil_ogx"],h:"Depois de secar: 1 a 2 gotas nas mãos, só nas pontas."},
   oilR:{ids:["c_oil_bb","c_oil_truss","c_oil_ess"],h:"Depois de secar: 1 a 2 gotas nas mãos, só nas pontas. Tem ativos que reconstroem as ligações do fio e completam a reconstrução."},
@@ -967,7 +968,7 @@ document.addEventListener("click",e=>{
 const PACK=[
   ["Pele (os dois)",[["p1","Anthelios 100","rosto, para os dois"],["p2","ISDIN Body Glow FPS 30","corpo, para os dois"],["p3","Protetor labial com FPS",""],["p4","Bi-Facil ou água micelar","tirar protetor e maquiagem"],["p5","Lancôme Crème Radiance","limpeza, os dois"],["p6","CeraVe PM","hidratante, os dois"],["p7","Cicaplast Baume B5+","depois do sol e irritação"],["p12","Vitamina C Pure Vitamin C12","Sergio, de manhã; guarde na sombra"]]],
   ["Só para você",[["p9","Zella","de manhã"],["p10","COSRX Green Tea Gel Cream","de manhã"],["p11","Discos de algodão",""]]],
-  ["Cabelo",[["c1","Shampoo e condicionador Essential",""],["c2","Leave-in Blonde Repair","antes do mar"],["c3","Máscara Fino + Bepantol","hidratação"],["c4","Um óleo para as pontas",""],["c5","Escova de cerdas em loop",""],["c6","Elásticos sem metal para a trança",""]]],
+  ["Cabelo",[["c1","Shampoo e condicionador Essential",""],["c2","Leave-in Blonde Repair","antes do mar"],["c3","Máscara Fino + Bepantol","hidratação"],["c4","Um óleo para as pontas",""],["c5","Escova de cerdas em loop",""],["c6","Elásticos sem metal para a trança",""],["c7","Spray Essential Antiquebra","protetor térmico e UV"]]],
   ["Proteção",[["x1","Chapéu ou boné",""],["x2","Óculos de sol",""],["x3","Garrafa de água","beber água ajuda a pele no calor"]]]
 ];
 const withProf=(p,f)=>{const o=prof;prof=p;try{return f()}finally{prof=o}};
