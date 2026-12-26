@@ -55,10 +55,10 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 </style>
 <style>
 .tabs{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:5px;margin:0 -4px 14px}
-.tabs button{flex:1;min-width:0;padding:0 4px;font-size:15px;border:0;background:none;border-radius:999px;min-height:44px;font-weight:700;color:var(--mute)}
+.tabs button{flex:1;min-width:0;padding:0 2px;font-size:13.5px;border:0;background:none;border-radius:999px;min-height:44px;font-weight:700;color:var(--mute)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
-<div class="tabs" id="tabs"><button data-p="eu" aria-pressed="true">Eu</button><button data-p="ele" aria-pressed="false">Marido</button><button data-p="hair" aria-pressed="false">Cabelo</button><button data-p="prod" aria-pressed="false">Produtos</button></div>
+<div class="tabs" id="tabs"><button data-p="eu" aria-pressed="true">Eu</button><button data-p="ele" aria-pressed="false">Marido</button><button data-p="hair" aria-pressed="false">Cabelo</button><button data-p="trip" aria-pressed="false">Viagem</button><button data-p="prod" aria-pressed="false">Produtos</button></div>
 <div id="routine">
 <div class="hero">
   <h1 id="title">Minha rotina de skincare</h1>
@@ -118,6 +118,14 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#c99a3d;color:#1a1208;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .led{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 3px;vertical-align:-1px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .sens{margin:0 0 16px}
+.sens.trip{background:#0f3340;border-color:#2b7f99}.sens.trip b{color:#9fe3f5}
+.tdates{display:grid;grid-template-columns:2fr 1fr;gap:10px}.tdates label{font-size:13px;color:var(--mute)}
+.tprof{margin:0 0 14px}.tprof>h2{margin:6px 0 10px}.tprof .period{margin:0 0 12px}
+.tpk{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;padding:6px 0;border-bottom:1px solid var(--line)}
+.tpk i{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;font-style:normal;font-size:14px}
+.tpk[aria-pressed=true] i{background:var(--rose);border-color:var(--rose);color:#fff}.tpk[aria-pressed=true] span{opacity:.55;text-decoration:line-through}
+.tpk small{display:block;color:var(--mute);font-size:12px}
+.tgrp{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.04em}
 .sens>button{width:100%;min-height:56px;border:1.5px solid #2f7f72;background:#123a35;color:#9ff0de;border-radius:16px;font-size:16px;padding:10px 14px}.sens>button b,.sens>button small{display:block}.sens>button small{font-size:13px;color:#d6f5ee;font-weight:400;margin-top:2px}
 .sens.on{background:#123a35;border:1px solid #2f7f72;border-radius:18px;padding:14px 16px}
 .sens.on b{display:block;color:#9ff0de;font-size:16px}.sens.on small{display:block;margin:4px 0 10px;color:#d6f5ee;line-height:1.4}
@@ -362,6 +370,29 @@ figcaption{font-size:13px;color:var(--mute);margin-top:4px}
     <li>Faça a manutenção do aplique no prazo que a sua cabeleireira indicar, normalmente de 6 a 8 semanas.</li>
   </ul></div>
 </section>
+<section id="tripView" hidden>
+  <h1>Viagem de barco</h1>
+  <p class="note" style="margin:0 0 14px">Rotina simples para os dias de sol forte, sal e calor: sem retinoide, sem ácido e sem aparelho. Nesses dias, as abas Eu e Marido também mostram essa rotina. Na volta, a rotina normal entra sozinha.</p>
+  <div class="hcard"><div class="tdates"><label>Ida<input type="date" id="tStart" class="fld"></label><label>Dias<input type="number" id="tDays" class="fld" min="1" max="30" inputmode="numeric"></label></div><p class="note" id="tStatus" style="margin:10px 0 0"></p></div>
+  <div class="tprof eu"><h2>Eu</h2>
+    <div class="period am"><h2 class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Manhã</h2><ol class="steps" id="tEuAm"></ol></div>
+    <div class="period pm"><h2 class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Noite</h2><ol class="steps" id="tEuPm"></ol></div></div>
+  <div class="tprof ele"><h2>Sergio</h2>
+    <div class="period am"><h2 class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Manhã</h2><ol class="steps" id="tEleAm"></ol></div>
+    <div class="period pm"><h2 class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Noite</h2><ol class="steps" id="tElePm"></ol></div></div>
+  <div class="hcard hrules"><h2 style="margin:0 0 8px">Cabelo no barco</h2><ul style="padding-left:18px;margin:0">
+    <li>Antes do mar, leave-in Blonde Repair no comprimento e uma trança. O sal e o vento embaraçam menos.</li>
+    <li>Depois do mar, enxágue com água doce assim que der. Sal seco resseca o fio e solta a cola das fitas.</li>
+    <li>Na lavagem, prefira a hidratação: máscara Fino com Bepantol. É o que o cabelo mais pede com sol e sal.</li>
+    <li>Seque as fitas antes de dormir. No barco a umidade é alta e o cabelo demora para secar.</li>
+    <li>Chapéu protege o loiro das luzes de amarelar com o sol.</li>
+  </ul></div>
+  <div class="hcard"><h2 style="margin:0 0 4px">Lista da mala</h2><p class="note" style="margin:0 0 10px">Toque para marcar o que já guardou.</p><div id="tPack"></div></div>
+  <div class="hcard hrules"><h2 style="margin:0 0 8px">Na volta</h2><ul style="padding-left:18px;margin:0">
+    <li>Se a pele voltar vermelha ou descascando, use o botão "Minha pele está sensível" na aba Eu antes de voltar com os ativos.</li>
+    <li>Volte com o adapaleno e o retinal devagar: na primeira semana, uma noite sim e duas não.</li>
+  </ul></div>
+</section>
 <section id="prodView" hidden>
   <h1>Meus produtos</h1>
   <p class="note" style="margin:0">Toque no botão de cada produto para marcar: Tenho → Acabando → Acabou. Confira no rótulo o número do potinho aberto (6M, 12M) e corrija em "Dura (meses)". Anote quando abriu cada um, se quiser. Se não lembra, confira cor, cheiro e textura: mudou, é hora de trocar.</p>
@@ -452,13 +483,25 @@ Object.assign(P,{
   sClean:["Limpeza suave","Micelar no algodão sem esfregar, só se tiver protetor ou maquiagem, e enxágue com água fria. Sem sabonete e sem esfoliar."]
 });
 const SENS={name:"Modo pele sensível: só acalmar",color:"#7dd3c0",steps:["sClean","sCica"]},SAM=["sWater","sCica","sSpf"];
+Object.assign(P,{
+  tSpfEu:["Anthelios 100 no rosto e ISDIN no corpo","Dois dedos de produto no rosto e no pescoço. Reaplique a cada 2 horas e sempre que sair da água. Chapéu, óculos e protetor labial com FPS."],
+  tSpfEle:["Anthelios 100 no rosto e ISDIN no corpo","Rosto, orelhas, nuca e pescoço. Reaplique a cada 2 horas e sempre que sair da água. Boné ou chapéu e óculos."],
+  tClean:["Limpeza","Água micelar no algodão para tirar o protetor, depois Crème Radiance com água fria. Sal e protetor acumulados irritam e entopem os poros."],
+  tCalm:["CeraVe PM Loção Hidratante","Camada fina no rosto todo. Se estiver vermelho, ardendo ou queimado, troque pelo Cicaplast."]
+});
+const TRIP={eu:{am:["radAm","zella","cosrx","tSpfEu"],pm:{name:"Viagem: só hidratar",color:"#4fb3c9",steps:["tClean","tCalm"]}},
+            ele:{am:["hClean","tSpfEle"],pm:{name:"Viagem: só hidratar",color:"#4fb3c9",steps:["tClean","tCalm"]}}};
+const tripStart=()=>S.settings["trip-start"]||"",tripDays=()=>+(S.settings["trip-days"]||8);
+const tripEnd=()=>{const t=tripStart();if(!t)return "";const d=parse(t);d.setDate(d.getDate()+tripDays()-1);return key(d)};
+const tripOn=d=>!!tripStart()&&d>=tripStart()&&d<=tripEnd()&&!!TRIP[prof];
 const sensEnd=()=>S.settings["sens-"+prof]||"";
 const sensOn=()=>!!sensEnd()&&today<=sensEnd();
-const curAM=()=>sensOn()?SAM:AM;
-const nightN=d=>sensOn()&&d>=today&&d<=sensEnd()?SENS:N[nightOf(parse(d).getDay(),d)];
+const curAM=()=>tripOn(today)?TRIP[prof].am:sensOn()?SAM:AM;
+const nightN=d=>tripOn(d)?TRIP[prof].pm:sensOn()&&d>=today&&d<=sensEnd()?SENS:N[nightOf(parse(d).getDay(),d)];
 function setSens(v){S.settings["sens-"+prof]=v;saveCache();if(sb)run(sb.from("settings").upsert({key:"sens-"+prof,value:v}),"Salvo.").catch(()=>{});load()}
 function renderSens(){
   const b=$("sensBox");if(!b)return;
+  if(tripOn(today)){const e=parse(tripEnd());b.className="sens on trip";b.innerHTML=`<b>Modo viagem até ${e.getDate()}/${e.getMonth()+1}</b><small>Sem retinoide, sem ácido e sem aparelho. Protetor reaplicado e, à noite, só limpar e hidratar. Detalhes e lista de mala na aba Viagem.</small>`;return}
   if(sensOn()){const e=parse(sensEnd());b.className="sens on";b.innerHTML=`<b>Modo pele sensível até ${e.getDate()}/${e.getMonth()+1}</b><small>Sem ativos: sem Zella, adapaleno, retinal, ácido nem aparelho. Só água, Cicaplast e protetor. Depois a rotina normal volta sozinha.</small><div class="ctl"><button id="sensMore">+2 dias</button><button id="sensOff">Não está mais sensível</button></div>`}
   else{b.className="sens";b.innerHTML=`<button id="sensOn"><b>Minha pele está sensível</b><small>Ativa 4 dias de recuperação, sem ativos</small></button>`}
 }
@@ -505,7 +548,7 @@ let data={};
 const DAY_START=5,skinDay=()=>{const d=new Date();d.setHours(d.getHours()-DAY_START);return key(d)};
 const now=parse(skinDay());
 let today=key(now),sel=today,viewY=now.getFullYear(),viewM=now.getMonth(),nightDay=now.getDay();
-const tab=LS.get("skin-tab-v2",null);if(["ele","prod","hair"].includes(tab))prof=tab;
+const tab=LS.get("skin-tab-v2",null);if(["ele","prod","hair","trip"].includes(tab))prof=tab;
 
 const status=t=>{$("sync").textContent=t};
 async function run(p,okMsg){try{const r=await p;if(r&&r.error)throw r.error;if(okMsg)status(okMsg);return r}catch(e){status("Sem conexão agora. Tente de novo quando a internet voltar.");throw e}}
@@ -545,6 +588,12 @@ const INFO={
   al7:"Tônico com ácido que limpa os poros do nariz e da testa. Entra no lugar do retinal nessa noite para não somar irritação.",
   hTune:"O aparelho usa radiofrequência e luz LED para estimular colágeno e firmeza. A Medicube indica usar depois que os produtos absorveram, sem gel. Fica fora da noite do retinal para não irritar."
 };
+Object.assign(INFO,{
+  tSpfEu:"No barco o sol reflete na água e chega por baixo também. Reaplicar é o que mais protege, mais do que o número do FPS.",
+  tSpfEle:"No barco o sol reflete na água. Orelhas e nuca são onde mais queima em homem.",
+  tClean:"Tira o protetor, o sal e o suor do dia. Sem isso, a pele irrita e aparecem espinhas.",
+  tCalm:"Na viagem não tem retinoide nem ácido: a noite é só para hidratar e acalmar a pele do sol."
+});
 const withInfo=(k,html)=>!html||!INFO[k]?html:html.replace(/<\/li>$/,`<button class="ib" aria-label="Para que serve">i</button><div class="inf" hidden>${INFO[k]}</div></li>`);
 // amostras: entram no lugar do passo enquanto houver (status diferente de "Acabou" e quantidade > 0)
 const SWAP={
@@ -914,11 +963,38 @@ document.addEventListener("click",e=>{
     if(sb)run(sb.from("checkins").upsert({prof:"cabelo",day:hSel,am:on,pm:false,kind:on?k:null,updated_at:new Date().toISOString()}),"Salvo.").catch(()=>{})}
 });
 
+/* ---------- viagem ---------- */
+const PACK=[
+  ["Pele (os dois)",[["p1","Anthelios 100","rosto, para os dois"],["p2","ISDIN Body Glow FPS 30","corpo, para os dois"],["p3","Protetor labial com FPS",""],["p4","Água micelar",""],["p5","Lancôme Crème Radiance","limpeza, os dois"],["p6","CeraVe PM","hidratante, os dois"],["p7","Cicaplast Baume B5+","depois do sol e irritação"],["p8","Algodão",""]]],
+  ["Só para você",[["p9","Zella","de manhã"],["p10","COSRX Green Tea Gel Cream","de manhã"],["p11","Bi-Facil","se for usar maquiagem"]]],
+  ["Cabelo",[["c1","Shampoo e condicionador Essential",""],["c2","Leave-in Blonde Repair","antes do mar"],["c3","Máscara Fino + Bepantol","hidratação"],["c4","Um óleo para as pontas",""],["c5","Escova de cerdas em loop",""],["c6","Elásticos sem metal para a trança",""]]],
+  ["Proteção",[["x1","Chapéu ou boné",""],["x2","Óculos de sol",""],["x3","Garrafa de água","beber água ajuda a pele no calor"]]]
+];
+const withProf=(p,f)=>{const o=prof;prof=p;try{return f()}finally{prof=o}};
+function renderTrip(){
+  $("tStart").value=tripStart();$("tDays").value=tripDays();
+  const t=tripStart();
+  if(!t)$("tStatus").textContent="Escolha a data da ida para o app trocar a rotina nesses dias.";
+  else{const e=parse(tripEnd()),f=d=>d.getDate()+"/"+(d.getMonth()+1);
+    const n=Math.round((parse(today)-parse(t))/864e5)+1;
+    $("tStatus").textContent=today<t?`Viagem de ${f(parse(t))} a ${f(e)}. Começa em ${Math.round((parse(t)-parse(today))/864e5)} dia(s).`:today<=tripEnd()?`Dia ${n} de ${tripDays()}, até ${f(e)}.`:`A viagem terminou em ${f(e)}. A rotina normal já voltou.`}
+  const r=(p,ks,isAm)=>withProf(p,()=>ks.map(k=>withInfo(k,stepHtml(k,isAm,"trip"))).join(""));
+  $("tEuAm").innerHTML=r("eu",TRIP.eu.am,true);$("tEuPm").innerHTML=r("eu",TRIP.eu.pm.steps,false);
+  $("tEleAm").innerHTML=r("ele",TRIP.ele.am,true);$("tElePm").innerHTML=r("ele",TRIP.ele.pm.steps,false);
+  const done=new Set(String(S.settings["trip-pack"]||"").split(",").filter(Boolean));
+  $("tPack").innerHTML=PACK.map(([g,its])=>`<p class="tgrp">${g}</p>`+its.map(([id,l,sub])=>`<button class="tpk" data-pk="${id}" aria-pressed="${done.has(id)}"><i>${done.has(id)?"✓":""}</i><span>${l}${sub?`<small>${sub}</small>`:""}</span></button>`).join("")).join("");
+}
+const setSetting=(k,v)=>{S.settings[k]=v;saveCache();if(sb)run(sb.from("settings").upsert({key:k,value:String(v)}),"Salvo.").catch(()=>{})};
+$("tStart").addEventListener("change",e=>{setSetting("trip-start",e.target.value);renderTrip()});
+$("tDays").addEventListener("change",e=>{const v=Math.max(1,Math.min(30,parseInt(e.target.value)||8));setSetting("trip-days",v);renderTrip()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b)return;const done=new Set(String(S.settings["trip-pack"]||"").split(",").filter(Boolean));const id=b.dataset.pk;done.has(id)?done.delete(id):done.add(id);setSetting("trip-pack",[...done].join(","));renderTrip()});
+
 /* ---------- abas ---------- */
 function load(){
   for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.p===prof);
   LS.set("skin-tab-v2",prof);
-  const isP=prof==="prod",isH=prof==="hair";$("routine").hidden=isP||isH;$("prodView").hidden=!isP;$("hairView").hidden=!isH;
+  const isP=prof==="prod",isH=prof==="hair",isT=prof==="trip";$("routine").hidden=isP||isH||isT;$("prodView").hidden=!isP;$("hairView").hidden=!isH;$("tripView").hidden=!isT;
+  if(isT){document.documentElement.classList.remove("ele");document.documentElement.classList.add("eu");document.title="Viagem";renderTrip();return}
   document.documentElement.classList.toggle("eu",prof==="eu"||prof==="prod");
   if(isH){document.documentElement.classList.remove("ele");document.title="Rotina de cabelo";renderHair();return}
   if(isP){document.documentElement.classList.remove("ele");document.title="Meus produtos";renderProd();return}
